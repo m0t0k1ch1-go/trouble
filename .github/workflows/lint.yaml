@@ -1,0 +1,8 @@
+name: lint
+on:
+  push:
+    branches:
+      - "**"
+jobs:
+  lint:
+    uses: m0t0k1ch1-go/workflows/.github/workflows/lint.yaml@main

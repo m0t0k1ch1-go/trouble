@@ -2,13 +2,10 @@ package trouble
 
 import (
 	"slices"
-
-	"github.com/samber/oops"
 )
 
-const (
-	tagWarning = "warning"
-	tagPanic   = "panic"
+var (
+	_ error = &leveledError{}
 )
 
 // Level represents the severity of an error.
@@ -23,32 +20,54 @@ const (
 	LevelPanic   Level = 4
 )
 
-// LevelOf returns the [Level] of err.
-// It returns the most severe level in the error tree of err, or [LevelError] if no level is specified in the tree.
-func LevelOf(err error) Level {
-	switch {
-	case hasTag(err, tagPanic):
-		return LevelPanic
-	case hasTag(err, tagWarning):
-		return LevelWarning
-	default:
-		return LevelError
+type leveledError struct {
+	error
+	level Level
+}
+
+func newLeveledError(err error, level Level) error {
+	return &leveledError{
+		error: err,
+		level: level,
 	}
 }
 
-func hasTag(err error, tag string) bool {
-	if oopsErr, ok := err.(oops.OopsError); ok && oopsErr.HasTag(tag) {
-		return true
+func (e *leveledError) Unwrap() error {
+	return e.error
+}
+
+// LevelOf returns the [Level] of err.
+// It returns the most severe level in the error chain of err, or [LevelError] if no level is specified in the chain.
+// If the chain branches, as with [errors.Join], it returns the most severe level among the branches.
+func LevelOf(err error) Level {
+	return levelOf(err, nil)
+}
+
+func levelOf(err error, levels []Level) Level {
+	if leveledErr, ok := err.(*leveledError); ok {
+		levels = append(levels, leveledErr.level)
 	}
 
+	var errs []error
 	switch err := err.(type) {
 	case interface{ Unwrap() error }:
-		return hasTag(err.Unwrap(), tag)
+		errs = []error{err.Unwrap()}
 	case interface{ Unwrap() []error }:
-		return slices.ContainsFunc(err.Unwrap(), func(e error) bool {
-			return hasTag(e, tag)
-		})
-	default:
-		return false
+		errs = err.Unwrap()
 	}
+
+	if len(errs) == 0 {
+		if len(levels) == 0 {
+			return LevelError
+		}
+
+		return slices.Max(levels)
+	}
+
+	level := levelOf(errs[0], levels)
+	for _, e := range errs[1:] {
+		level = max(level, levelOf(e, levels))
+	}
+
+	return level
 }

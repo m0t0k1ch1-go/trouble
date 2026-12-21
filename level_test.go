@@ -2,9 +2,9 @@ package trouble_test
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
-	"github.com/samber/oops"
 	"github.com/stretchr/testify/require"
 
 	"github.com/m0t0k1ch1-go/trouble"
@@ -19,68 +19,78 @@ func TestLevelOf(t *testing.T) {
 		want trouble.Level
 	}{
 		{
-			"non-trouble error",
-			originalErr,
-			trouble.LevelError,
-		},
-		{
 			"warning",
-			oops.Tags("warning").Wrapf(originalErr, "failed to do something"),
+			trouble.NewLeveledError(originalErr, trouble.LevelWarning),
 			trouble.LevelWarning,
 		},
 		{
 			"error",
-			oops.Wrapf(originalErr, "failed to do something"),
+			originalErr,
 			trouble.LevelError,
 		},
 		{
 			"panic",
-			oops.Tags("panic").Wrapf(originalErr, "failed to do something"),
+			trouble.NewLeveledError(originalErr, trouble.LevelPanic),
 			trouble.LevelPanic,
 		},
 		{
 			"warning wrapped without level",
-			oops.Wrapf(oops.Tags("warning").Wrapf(originalErr, "failed to do something"), "failed to do something else"),
+			fmt.Errorf("failed to do something: %w", trouble.NewLeveledError(originalErr, trouble.LevelWarning)),
 			trouble.LevelWarning,
 		},
 		{
 			"warning wrapped with level panic",
-			oops.Tags("panic").Wrapf(oops.Tags("warning").Wrapf(originalErr, "failed to do something"), "failed to do something else"),
+			trouble.NewLeveledError(fmt.Errorf("failed to do something: %w", trouble.NewLeveledError(originalErr, trouble.LevelWarning)), trouble.LevelPanic),
 			trouble.LevelPanic,
 		},
 		{
 			"panic wrapped without level",
-			oops.Wrapf(oops.Tags("panic").Wrapf(originalErr, "failed to do something"), "failed to do something else"),
+			fmt.Errorf("failed to do something: %w", trouble.NewLeveledError(originalErr, trouble.LevelPanic)),
 			trouble.LevelPanic,
 		},
 		{
 			"panic wrapped with level warning",
-			oops.Tags("warning").Wrapf(oops.Tags("panic").Wrapf(originalErr, "failed to do something"), "failed to do something else"),
+			trouble.NewLeveledError(fmt.Errorf("failed to do something: %w", trouble.NewLeveledError(originalErr, trouble.LevelPanic)), trouble.LevelWarning),
 			trouble.LevelPanic,
 		},
 		{
+			"warning joined with warning",
+			errors.Join(trouble.NewLeveledError(originalErr, trouble.LevelWarning), trouble.NewLeveledError(originalErr, trouble.LevelWarning)),
+			trouble.LevelWarning,
+		},
+		{
+			"warning joined with error wrapped without level",
+			fmt.Errorf("failed to do something: %w", errors.Join(trouble.NewLeveledError(originalErr, trouble.LevelWarning), originalErr)),
+			trouble.LevelError,
+		},
+		{
 			"warning joined with panic",
-			errors.Join(oops.Tags("warning").Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")),
+			errors.Join(trouble.NewLeveledError(originalErr, trouble.LevelWarning), trouble.NewLeveledError(originalErr, trouble.LevelPanic)),
 			trouble.LevelPanic,
 		},
 		{
 			"error joined with warning",
-			errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("warning").Wrapf(originalErr, "failed to do something")),
+			errors.Join(originalErr, trouble.NewLeveledError(originalErr, trouble.LevelWarning)),
+			trouble.LevelError,
+		},
+		{
+			"error joined with warning wrapped with level warning",
+			trouble.NewLeveledError(fmt.Errorf("failed to do something: %w", errors.Join(originalErr, trouble.NewLeveledError(originalErr, trouble.LevelWarning))), trouble.LevelWarning),
 			trouble.LevelWarning,
 		},
 		{
 			"error joined with panic",
-			errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")),
+			errors.Join(originalErr, trouble.NewLeveledError(originalErr, trouble.LevelPanic)),
 			trouble.LevelPanic,
 		},
 		{
 			"error joined with panic wrapped without level",
-			oops.Wrapf(errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")), "failed to do something else"),
+			fmt.Errorf("failed to do something: %w", errors.Join(originalErr, trouble.NewLeveledError(originalErr, trouble.LevelPanic))),
 			trouble.LevelPanic,
 		},
 		{
 			"panic joined with warning",
-			errors.Join(oops.Tags("panic").Wrapf(originalErr, "failed to do something"), oops.Tags("warning").Wrapf(originalErr, "failed to do something")),
+			errors.Join(trouble.NewLeveledError(originalErr, trouble.LevelPanic), trouble.NewLeveledError(originalErr, trouble.LevelWarning)),
 			trouble.LevelPanic,
 		},
 	}

@@ -10,9 +10,9 @@ const (
 )
 
 // Level represents the severity of an error.
+// The higher the level, the more severe the error.
 type Level int
 
-// Levels, in ascending order of severity.
 const (
 	LevelWarning Level = -4
 	LevelError   Level = 0

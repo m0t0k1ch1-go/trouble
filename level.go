@@ -14,9 +14,9 @@ type Level int
 
 // Levels, in ascending order of severity.
 const (
-	LevelWarning Level = iota - 1
-	LevelError
-	LevelPanic
+	LevelWarning Level = -4
+	LevelError   Level = 0
+	LevelPanic   Level = 4
 )
 
 // LevelOf returns the [Level] of err.

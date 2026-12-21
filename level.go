@@ -1,0 +1,38 @@
+package trouble
+
+import (
+	"github.com/samber/oops"
+)
+
+const (
+	tagWarning = "warning"
+	tagPanic   = "panic"
+)
+
+// Level represents the severity of an error.
+type Level int
+
+// Levels, in ascending order of severity.
+const (
+	LevelWarning Level = iota - 1
+	LevelError
+	LevelPanic
+)
+
+// LevelOf returns the [Level] of err.
+// It returns the most severe level in the error chain of err, or [LevelError] if no level is specified in the chain.
+func LevelOf(err error) Level {
+	oopsErr, ok := oops.AsOops(err)
+	if !ok {
+		return LevelError
+	}
+
+	switch {
+	case oopsErr.HasTag(tagPanic):
+		return LevelPanic
+	case oopsErr.HasTag(tagWarning):
+		return LevelWarning
+	default:
+		return LevelError
+	}
+}

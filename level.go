@@ -13,6 +13,8 @@ const (
 // The higher the level, the more severe the error.
 type Level int
 
+// Levels, in ascending order of severity.
+// [LevelError] is used when no level is specified.
 const (
 	LevelWarning Level = -4
 	LevelError   Level = 0

@@ -1,6 +1,8 @@
 package trouble
 
 import (
+	"slices"
+
 	"github.com/samber/oops"
 )
 
@@ -22,19 +24,31 @@ const (
 )
 
 // LevelOf returns the [Level] of err.
-// It returns the most severe level in the error chain of err, or [LevelError] if no level is specified in the chain.
+// It returns the most severe level in the error tree of err, or [LevelError] if no level is specified in the tree.
 func LevelOf(err error) Level {
-	oopsErr, ok := oops.AsOops(err)
-	if !ok {
-		return LevelError
-	}
-
 	switch {
-	case oopsErr.HasTag(tagPanic):
+	case hasTag(err, tagPanic):
 		return LevelPanic
-	case oopsErr.HasTag(tagWarning):
+	case hasTag(err, tagWarning):
 		return LevelWarning
 	default:
 		return LevelError
+	}
+}
+
+func hasTag(err error, tag string) bool {
+	if oopsErr, ok := err.(oops.OopsError); ok && oopsErr.HasTag(tag) {
+		return true
+	}
+
+	switch err := err.(type) {
+	case interface{ Unwrap() error }:
+		return hasTag(err.Unwrap(), tag)
+	case interface{ Unwrap() []error }:
+		return slices.ContainsFunc(err.Unwrap(), func(e error) bool {
+			return hasTag(e, tag)
+		})
+	default:
+		return false
 	}
 }

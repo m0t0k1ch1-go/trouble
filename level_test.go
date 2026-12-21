@@ -58,6 +58,31 @@ func TestLevelOf(t *testing.T) {
 			oops.Tags("warning").Wrapf(oops.Tags("panic").Wrapf(originalErr, "failed to do something"), "failed to do something else"),
 			trouble.LevelPanic,
 		},
+		{
+			"warning joined with panic",
+			errors.Join(oops.Tags("warning").Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")),
+			trouble.LevelPanic,
+		},
+		{
+			"error joined with warning",
+			errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("warning").Wrapf(originalErr, "failed to do something")),
+			trouble.LevelWarning,
+		},
+		{
+			"error joined with panic",
+			errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")),
+			trouble.LevelPanic,
+		},
+		{
+			"error joined with panic wrapped without level",
+			oops.Wrapf(errors.Join(oops.Wrapf(originalErr, "failed to do something"), oops.Tags("panic").Wrapf(originalErr, "failed to do something")), "failed to do something else"),
+			trouble.LevelPanic,
+		},
+		{
+			"panic joined with warning",
+			errors.Join(oops.Tags("panic").Wrapf(originalErr, "failed to do something"), oops.Tags("warning").Wrapf(originalErr, "failed to do something")),
+			trouble.LevelPanic,
+		},
 	}
 
 	for _, tc := range tcs {

@@ -3,28 +3,28 @@ package trouble
 // New returns a new error with the given message.
 // It captures the stack trace of the caller.
 func New(msg string) error {
-	return newWith(nil, msg)
+	return Builder{}.new(msg)
 }
 
 // Errorf returns a new error with a message formatted according to the given format specifier.
 // It captures the stack trace of the caller.
 // It supports %w, as in [fmt.Errorf].
 func Errorf(format string, args ...any) error {
-	return errorfWith(nil, format, args...)
+	return Builder{}.errorf(format, args...)
 }
 
 // Wrapf returns a new error that wraps err with a message formatted according to the given format specifier.
 // It captures the stack trace of the caller.
 // It returns nil if err is nil.
 func Wrapf(err error, format string, args ...any) error {
-	return wrapfWith(nil, err, format, args...)
+	return Builder{}.wrapf(err, format, args...)
 }
 
 // Join returns a new error that wraps the non-nil errors in errs.
 // It captures the stack trace of the caller.
 // It returns nil if every error in errs is nil.
 func Join(errs ...error) error {
-	return joinWith(nil, errs...)
+	return Builder{}.join(errs...)
 }
 
 // With returns a new [Builder] that has an attribute with the given key and value.

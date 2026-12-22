@@ -2,7 +2,6 @@ package trouble_test
 
 import (
 	"errors"
-	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -93,21 +92,4 @@ func TestJoin(t *testing.T) {
 func TestWith(t *testing.T) {
 	err := trouble.With("key", "value").New("failed to do something")
 	require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
-}
-
-func stackTraceOf(t *testing.T, err error) []uintptr {
-	t.Helper()
-
-	stackTracer, ok := err.(interface{ StackTrace() []uintptr })
-	require.True(t, ok)
-
-	return stackTracer.StackTrace()
-}
-
-func topFunctionOf(t *testing.T, err error) string {
-	t.Helper()
-
-	frame, _ := runtime.CallersFrames(stackTraceOf(t, err)).Next()
-
-	return frame.Function
 }

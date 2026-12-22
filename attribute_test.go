@@ -10,11 +10,6 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
-type attribute struct {
-	key   string
-	value any
-}
-
 func TestAttributesOf(t *testing.T) {
 	t.Run("nil error", func(t *testing.T) {
 		require.Empty(t, attributesOf(nil))
@@ -69,13 +64,4 @@ func TestAttributesOf(t *testing.T) {
 			{"key1", "value1"},
 		}, attrs)
 	})
-}
-
-func attributesOf(err error) []attribute {
-	attrs := []attribute{}
-	for key, value := range trouble.AttributesOf(err) {
-		attrs = append(attrs, attribute{key, value})
-	}
-
-	return attrs
 }

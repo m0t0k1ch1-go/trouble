@@ -24,7 +24,7 @@ type structuredError struct {
 func newStructuredError(msg string, err error, attrs []attribute) error {
 	var pcs [maxStackDepth]uintptr
 
-	// skip runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method
+	// skip runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method that calls it
 	n := runtime.Callers(4, pcs[:])
 
 	return &structuredError{

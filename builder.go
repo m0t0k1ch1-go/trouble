@@ -7,6 +7,7 @@ import (
 )
 
 // Builder builds errors that have attributes.
+// The zero value is ready to use and has no attributes.
 type Builder struct {
 	attrs []attribute
 }
@@ -31,10 +32,10 @@ func (b Builder) Join(errs ...error) error {
 	return b.join(errs...)
 }
 
-// generic methods must come after Errorf and Wrapf; otherwise, go vet (as of Go 1.27) misses invalid calls to them in other packages
+// a generic method must be declared after Errorf and Wrapf; otherwise, go vet (as of Go 1.27) may not check calls to Errorf and Wrapf in other packages
 
 // With returns a new [Builder] that has the attributes of b and an attribute with the given key and value.
-// It keeps the attributes of b even if they have the same key.
+// It keeps both attributes if b already has an attribute with the given key.
 func (b Builder) With[T AttributeValue](key string, value T) Builder {
 	return Builder{
 		attrs: slices.Concat(b.attrs, []attribute{{key, value}}),

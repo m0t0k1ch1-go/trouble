@@ -16,8 +16,9 @@ type attribute struct {
 }
 
 // AttributesOf returns an iterator over the attributes of every error in err's tree.
-// It visits the errors in the same order as [errors.Is].
-// It yields every attribute, so the same key may appear more than once.
+// It visits the errors in the same order as [errors.Is], so the attributes of an error come before those of the errors that it wraps.
+// It yields the attributes of each error in the order in which they were added.
+// It does not merge attributes, so the same key may appear more than once.
 func AttributesOf(err error) iter.Seq2[string, any] {
 	return func(yield func(string, any) bool) {
 		for _, err := range flatten(err) {

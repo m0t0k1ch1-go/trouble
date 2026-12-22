@@ -18,7 +18,7 @@ func stackTraceOf(t *testing.T, err error) []uintptr {
 }
 
 func TestStructuredError_StackTrace(t *testing.T) {
-	t.Run("success: no aliasing", func(t *testing.T) {
+	t.Run("no aliasing", func(t *testing.T) {
 		err := trouble.New("failed to do something")
 		pcs := stackTraceOf(t, err)
 		require.NotZero(t, pcs[0])

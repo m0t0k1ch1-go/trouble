@@ -36,9 +36,9 @@ func Wrapf(err error, format string, args ...any) error {
 	return newStructuredError(fmt.Sprintf(format, args...), err)
 }
 
-// Join returns a new error that wraps the given errors.
+// Join returns a new error that wraps the non-nil errors in errs.
 // It captures the stack trace of the caller.
-// It discards nil errors and returns nil if every given error is nil.
+// It returns nil if every error in errs is nil.
 func Join(errs ...error) error {
 	err := errors.Join(errs...)
 	if err == nil {

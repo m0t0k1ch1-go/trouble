@@ -6,22 +6,27 @@ import (
 )
 
 // New returns a new error with the given message.
+// It captures the stack trace of the caller.
 func New(msg string) error {
 	return newStructuredError(msg, nil)
 }
 
 // Errorf returns a new error with a message formatted according to the given format specifier.
-// It supports %w in the same way as [fmt.Errorf].
+// It captures the stack trace of the caller.
+// It supports %w, as in [fmt.Errorf].
 func Errorf(format string, args ...any) error {
 	err := fmt.Errorf(format, args...)
-	if errors.Unwrap(err) == nil && len(branchesOf(err)) == 0 {
+
+	switch err.(type) {
+	case interface{ Unwrap() error }, interface{ Unwrap() []error }:
+		return newStructuredError("", err)
+	default:
 		return newStructuredError(err.Error(), nil)
 	}
-
-	return newStructuredError("", err)
 }
 
 // Wrapf returns a new error that wraps err with a message formatted according to the given format specifier.
+// It captures the stack trace of the caller.
 // It returns nil if err is nil.
 func Wrapf(err error, format string, args ...any) error {
 	if err == nil {
@@ -32,7 +37,8 @@ func Wrapf(err error, format string, args ...any) error {
 }
 
 // Join returns a new error that wraps the given errors.
-// It returns nil if every given error is nil.
+// It captures the stack trace of the caller.
+// It discards nil errors and returns nil if every given error is nil.
 func Join(errs ...error) error {
 	err := errors.Join(errs...)
 	if err == nil {

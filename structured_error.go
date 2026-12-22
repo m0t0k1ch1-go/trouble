@@ -6,10 +6,12 @@ import (
 )
 
 var (
-	_ error = &structuredError{}
+	_ error                               = &structuredError{}
+	_ interface{ StackTrace() []uintptr } = &structuredError{}
 )
 
 const (
+	callerSkip    = 3
 	maxStackDepth = 100
 )
 
@@ -21,8 +23,7 @@ type structuredError struct {
 
 func newStructuredError(msg string, err error) error {
 	var pcs [maxStackDepth]uintptr
-	// Skip runtime.Callers, newStructuredError, and the exported function calling it.
-	n := runtime.Callers(3, pcs[:])
+	n := runtime.Callers(callerSkip, pcs[:])
 
 	return &structuredError{
 		msg: msg,
@@ -47,14 +48,5 @@ func (e *structuredError) Unwrap() error {
 }
 
 func (e *structuredError) StackTrace() []uintptr {
-	// Error trackers such as sentry-go call this method via reflection.
 	return slices.Clone(e.pcs)
-}
-
-func branchesOf(err error) []error {
-	if err, ok := err.(interface{ Unwrap() []error }); ok {
-		return err.Unwrap()
-	}
-
-	return nil
 }

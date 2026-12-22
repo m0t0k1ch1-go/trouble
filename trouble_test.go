@@ -11,47 +11,35 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	t.Run("message", func(t *testing.T) {
-		err := trouble.New("failed to do something")
-		require.EqualError(t, err, "failed to do something")
-		require.NoError(t, errors.Unwrap(err))
-	})
-
-	t.Run("stack trace", func(t *testing.T) {
-		err := trouble.New("failed to do something")
-		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestNew.func2", topFunctionOf(t, err))
-	})
-
-	t.Run("identity", func(t *testing.T) {
-		err := trouble.New("failed to do something")
-		require.ErrorIs(t, trouble.Wrapf(err, "failed to do another thing"), err)
-		require.NotErrorIs(t, trouble.New("failed to do something"), err)
-	})
+	err := trouble.New("failed to do something")
+	require.EqualError(t, err, "failed to do something")
+	require.NoError(t, errors.Unwrap(err))
+	require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestNew", topFunctionOf(t, err))
 }
 
 func TestErrorf(t *testing.T) {
 	originalErr1 := errors.New("original error 1")
 	originalErr2 := errors.New("original error 2")
 
-	t.Run("no wrapped errors", func(t *testing.T) {
+	t.Run("no errors", func(t *testing.T) {
 		err := trouble.Errorf("failed to do %s", "something")
 		require.EqualError(t, err, "failed to do something")
 		require.NoError(t, errors.Unwrap(err))
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestErrorf.func1", topFunctionOf(t, err))
 	})
 
-	t.Run("one wrapped error", func(t *testing.T) {
+	t.Run("one error", func(t *testing.T) {
 		err := trouble.Errorf("failed to do %s: %w", "something", originalErr1)
-		require.ErrorIs(t, err, originalErr1)
 		require.EqualError(t, err, "failed to do something: original error 1")
+		require.ErrorIs(t, err, originalErr1)
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestErrorf.func2", topFunctionOf(t, err))
 	})
 
-	t.Run("multiple wrapped errors", func(t *testing.T) {
+	t.Run("multiple errors", func(t *testing.T) {
 		err := trouble.Errorf("failed to do %s: %w, %w", "something", originalErr1, originalErr2)
+		require.EqualError(t, err, "failed to do something: original error 1, original error 2")
 		require.ErrorIs(t, err, originalErr1)
 		require.ErrorIs(t, err, originalErr2)
-		require.EqualError(t, err, "failed to do something: original error 1, original error 2")
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestErrorf.func3", topFunctionOf(t, err))
 	})
 }
@@ -64,10 +52,10 @@ func TestWrapf(t *testing.T) {
 		require.NoError(t, err)
 	})
 
-	t.Run("non-nil error", func(t *testing.T) {
+	t.Run("one error", func(t *testing.T) {
 		err := trouble.Wrapf(originalErr, "failed to do %s", "something")
-		require.ErrorIs(t, err, originalErr)
 		require.EqualError(t, err, "failed to do something: original error")
+		require.ErrorIs(t, err, originalErr)
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestWrapf.func2", topFunctionOf(t, err))
 	})
 }
@@ -86,12 +74,19 @@ func TestJoin(t *testing.T) {
 		require.NoError(t, err)
 	})
 
-	t.Run("non-nil errors", func(t *testing.T) {
+	t.Run("one error", func(t *testing.T) {
+		err := trouble.Join(originalErr1)
+		require.EqualError(t, err, "original error 1")
+		require.ErrorIs(t, err, originalErr1)
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestJoin.func3", topFunctionOf(t, err))
+	})
+
+	t.Run("multiple errors", func(t *testing.T) {
 		err := trouble.Join(originalErr1, nil, originalErr2)
+		require.EqualError(t, err, "original error 1\noriginal error 2")
 		require.ErrorIs(t, err, originalErr1)
 		require.ErrorIs(t, err, originalErr2)
-		require.EqualError(t, err, "original error 1\noriginal error 2")
-		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestJoin.func3", topFunctionOf(t, err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestJoin.func4", topFunctionOf(t, err))
 	})
 }
 

@@ -6,32 +6,32 @@ import (
 )
 
 var (
-	_ error = &troubleError{}
+	_ error = &structuredError{}
 )
 
 const (
 	maxStackDepth = 100
 )
 
-type troubleError struct {
+type structuredError struct {
 	msg string
 	err error
 	pcs []uintptr
 }
 
-func newTroubleError(msg string, err error) error {
+func newStructuredError(msg string, err error) error {
 	var pcs [maxStackDepth]uintptr
-	// Skip runtime.Callers, newTroubleError, and the exported function calling it.
+	// Skip runtime.Callers, newStructuredError, and the exported function calling it.
 	n := runtime.Callers(3, pcs[:])
 
-	return &troubleError{
+	return &structuredError{
 		msg: msg,
 		err: err,
 		pcs: slices.Clone(pcs[:n]),
 	}
 }
 
-func (e *troubleError) Error() string {
+func (e *structuredError) Error() string {
 	if e.err == nil {
 		return e.msg
 	}
@@ -42,11 +42,11 @@ func (e *troubleError) Error() string {
 	return e.msg + ": " + e.err.Error()
 }
 
-func (e *troubleError) Unwrap() error {
+func (e *structuredError) Unwrap() error {
 	return e.err
 }
 
-func (e *troubleError) StackTrace() []uintptr {
+func (e *structuredError) StackTrace() []uintptr {
 	// Error trackers such as sentry-go call this method via reflection.
 	return slices.Clone(e.pcs)
 }

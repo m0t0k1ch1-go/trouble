@@ -8,7 +8,7 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
-func TestTroubleError_StackTrace(t *testing.T) {
+func TestStructuredError_StackTrace(t *testing.T) {
 	err := trouble.New("failed to do something")
 
 	stackTracer, ok := err.(interface{ StackTrace() []uintptr })

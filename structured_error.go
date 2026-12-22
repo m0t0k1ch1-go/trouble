@@ -37,11 +37,11 @@ func newStructuredError(attrs []attribute, msg string, err error) error {
 	}
 }
 
-func newError(attrs []attribute, msg string) error {
+func newWith(attrs []attribute, msg string) error {
 	return newStructuredError(attrs, msg, nil)
 }
 
-func errorf(attrs []attribute, format string, args ...any) error {
+func errorfWith(attrs []attribute, format string, args ...any) error {
 	err := fmt.Errorf(format, args...)
 
 	switch err.(type) {
@@ -52,7 +52,7 @@ func errorf(attrs []attribute, format string, args ...any) error {
 	}
 }
 
-func wrapf(attrs []attribute, err error, format string, args ...any) error {
+func wrapfWith(attrs []attribute, err error, format string, args ...any) error {
 	if err == nil {
 		return nil
 	}
@@ -60,7 +60,7 @@ func wrapf(attrs []attribute, err error, format string, args ...any) error {
 	return newStructuredError(attrs, fmt.Sprintf(format, args...), err)
 }
 
-func join(attrs []attribute, errs ...error) error {
+func joinWith(attrs []attribute, errs ...error) error {
 	err := errors.Join(errs...)
 	if err == nil {
 		return nil

@@ -11,22 +11,22 @@ type Builder struct {
 
 // New is like the [New] function but returns an error that has the attributes of b.
 func (b Builder) New(msg string) error {
-	return newError(b.attrs, msg)
+	return newWith(b.attrs, msg)
 }
 
 // Errorf is like the [Errorf] function but returns an error that has the attributes of b.
 func (b Builder) Errorf(format string, args ...any) error {
-	return errorf(b.attrs, format, args...)
+	return errorfWith(b.attrs, format, args...)
 }
 
 // Wrapf is like the [Wrapf] function but returns an error that has the attributes of b.
 func (b Builder) Wrapf(err error, format string, args ...any) error {
-	return wrapf(b.attrs, err, format, args...)
+	return wrapfWith(b.attrs, err, format, args...)
 }
 
 // Join is like the [Join] function but returns an error that has the attributes of b.
 func (b Builder) Join(errs ...error) error {
-	return join(b.attrs, errs...)
+	return joinWith(b.attrs, errs...)
 }
 
 // generic methods must come last; otherwise, go vet (as of Go 1.27) misses invalid calls to Errorf and Wrapf in other packages

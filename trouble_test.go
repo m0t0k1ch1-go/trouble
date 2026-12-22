@@ -10,23 +10,6 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
-func stackTraceOf(t *testing.T, err error) []uintptr {
-	t.Helper()
-
-	stackTracer, ok := err.(interface{ StackTrace() []uintptr })
-	require.True(t, ok)
-
-	return stackTracer.StackTrace()
-}
-
-func topFunctionOf(t *testing.T, err error) string {
-	t.Helper()
-
-	frame, _ := runtime.CallersFrames(stackTraceOf(t, err)).Next()
-
-	return frame.Function
-}
-
 func TestNew(t *testing.T) {
 	err := trouble.New("failed to do something")
 	require.EqualError(t, err, "failed to do something")
@@ -101,4 +84,21 @@ func TestJoin(t *testing.T) {
 		require.EqualError(t, err, "original error 1\noriginal error 2")
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestJoin.func3", topFunctionOf(t, err))
 	})
+}
+
+func stackTraceOf(t *testing.T, err error) []uintptr {
+	t.Helper()
+
+	stackTracer, ok := err.(interface{ StackTrace() []uintptr })
+	require.True(t, ok)
+
+	return stackTracer.StackTrace()
+}
+
+func topFunctionOf(t *testing.T, err error) string {
+	t.Helper()
+
+	frame, _ := runtime.CallersFrames(stackTraceOf(t, err)).Next()
+
+	return frame.Function
 }

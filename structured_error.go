@@ -10,12 +10,8 @@ const (
 )
 
 var (
-	_ error = &structuredError{}
-
-	// sentry-go calls StackTrace via reflection to extract the stack trace
-	_ interface {
-		StackTrace() []uintptr
-	} = &structuredError{}
+	_ error                               = &structuredError{}
+	_ interface{ StackTrace() []uintptr } = &structuredError{} // sentry-go calls StackTrace via reflection to extract the stack trace
 )
 
 type structuredError struct {

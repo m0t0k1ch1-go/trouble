@@ -1,49 +1,33 @@
 package trouble
 
-import (
-	"errors"
-	"fmt"
-)
-
 // New returns a new error with the given message.
 // It captures the stack trace of the caller.
 func New(msg string) error {
-	return newStructuredError(msg, nil)
+	return newError(nil, msg)
 }
 
 // Errorf returns a new error with a message formatted according to the given format specifier.
 // It captures the stack trace of the caller.
 // It supports %w, as in [fmt.Errorf].
 func Errorf(format string, args ...any) error {
-	err := fmt.Errorf(format, args...)
-
-	switch err.(type) {
-	case interface{ Unwrap() error }, interface{ Unwrap() []error }:
-		return newStructuredError("", err)
-	default:
-		return newStructuredError(err.Error(), nil)
-	}
+	return errorf(nil, format, args...)
 }
 
 // Wrapf returns a new error that wraps err with a message formatted according to the given format specifier.
 // It captures the stack trace of the caller.
 // It returns nil if err is nil.
 func Wrapf(err error, format string, args ...any) error {
-	if err == nil {
-		return nil
-	}
-
-	return newStructuredError(fmt.Sprintf(format, args...), err)
+	return wrapf(nil, err, format, args...)
 }
 
 // Join returns a new error that wraps the non-nil errors in errs.
 // It captures the stack trace of the caller.
 // It returns nil if every error in errs is nil.
 func Join(errs ...error) error {
-	err := errors.Join(errs...)
-	if err == nil {
-		return nil
-	}
+	return join(nil, errs...)
+}
 
-	return newStructuredError("", err)
+// With returns a new [Builder] that has an attribute with the given key and value.
+func With[T AttributeValue](key string, value T) Builder {
+	return Builder{}.With(key, value)
 }

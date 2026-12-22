@@ -90,6 +90,11 @@ func TestJoin(t *testing.T) {
 	})
 }
 
+func TestWith(t *testing.T) {
+	err := trouble.With("key", "value").New("failed to do something")
+	require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+}
+
 func stackTraceOf(t *testing.T, err error) []uintptr {
 	t.Helper()
 

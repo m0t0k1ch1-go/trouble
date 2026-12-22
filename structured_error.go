@@ -1,6 +1,8 @@
 package trouble
 
 import (
+	"errors"
+	"fmt"
 	"runtime"
 	"slices"
 )
@@ -15,22 +17,56 @@ var (
 )
 
 type structuredError struct {
-	msg string
-	err error
-	pcs []uintptr
+	attrs []attribute
+	msg   string
+	err   error
+	pcs   []uintptr
 }
 
-func newStructuredError(msg string, err error) error {
+func newStructuredError(attrs []attribute, msg string, err error) error {
 	var pcs [maxStackDepth]uintptr
 
-	// skip runtime.Callers, newStructuredError, and the exported function that calls newStructuredError
-	n := runtime.Callers(3, pcs[:])
+	// skip runtime.Callers, newStructuredError, the function that calls newStructuredError, and the exported function or method
+	n := runtime.Callers(4, pcs[:])
 
 	return &structuredError{
-		msg: msg,
-		err: err,
-		pcs: slices.Clone(pcs[:n]),
+		attrs: attrs,
+		msg:   msg,
+		err:   err,
+		pcs:   slices.Clone(pcs[:n]),
 	}
+}
+
+func newError(attrs []attribute, msg string) error {
+	return newStructuredError(attrs, msg, nil)
+}
+
+func errorf(attrs []attribute, format string, args ...any) error {
+	err := fmt.Errorf(format, args...)
+
+	switch err.(type) {
+	case interface{ Unwrap() error }, interface{ Unwrap() []error }:
+		return newStructuredError(attrs, "", err)
+	default:
+		return newStructuredError(attrs, err.Error(), nil)
+	}
+}
+
+func wrapf(attrs []attribute, err error, format string, args ...any) error {
+	if err == nil {
+		return nil
+	}
+
+	return newStructuredError(attrs, fmt.Sprintf(format, args...), err)
+}
+
+func join(attrs []attribute, errs ...error) error {
+	err := errors.Join(errs...)
+	if err == nil {
+		return nil
+	}
+
+	return newStructuredError(attrs, "", err)
 }
 
 func (e *structuredError) Error() string {

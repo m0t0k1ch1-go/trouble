@@ -11,13 +11,22 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	err := trouble.New("failed to do something")
-	require.EqualError(t, err, "failed to do something")
-	require.NoError(t, errors.Unwrap(err))
-	require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestNew", topFunctionOf(t, err))
+	t.Run("message", func(t *testing.T) {
+		err := trouble.New("failed to do something")
+		require.EqualError(t, err, "failed to do something")
+		require.NoError(t, errors.Unwrap(err))
+	})
 
-	require.ErrorIs(t, trouble.Wrapf(err, "failed to do another thing"), err)
-	require.NotErrorIs(t, trouble.New("failed to do something"), err)
+	t.Run("stack trace", func(t *testing.T) {
+		err := trouble.New("failed to do something")
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestNew.func2", topFunctionOf(t, err))
+	})
+
+	t.Run("identity", func(t *testing.T) {
+		err := trouble.New("failed to do something")
+		require.ErrorIs(t, trouble.Wrapf(err, "failed to do another thing"), err)
+		require.NotErrorIs(t, trouble.New("failed to do something"), err)
+	})
 }
 
 func TestErrorf(t *testing.T) {

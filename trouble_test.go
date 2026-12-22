@@ -10,6 +10,15 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
+func stackTraceOf(t *testing.T, err error) []uintptr {
+	t.Helper()
+
+	stackTracer, ok := err.(interface{ StackTrace() []uintptr })
+	require.True(t, ok)
+
+	return stackTracer.StackTrace()
+}
+
 func topFunctionOf(t *testing.T, err error) string {
 	t.Helper()
 

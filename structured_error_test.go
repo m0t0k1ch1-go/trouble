@@ -8,15 +8,6 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
-func stackTraceOf(t *testing.T, err error) []uintptr {
-	t.Helper()
-
-	stackTracer, ok := err.(interface{ StackTrace() []uintptr })
-	require.True(t, ok)
-
-	return stackTracer.StackTrace()
-}
-
 func TestStructuredError_StackTrace(t *testing.T) {
 	t.Run("no aliasing", func(t *testing.T) {
 		err := trouble.New("failed to do something")

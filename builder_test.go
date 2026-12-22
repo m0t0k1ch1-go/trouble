@@ -9,6 +9,20 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
+func TestBuilder(t *testing.T) {
+	t.Run("zero value", func(t *testing.T) {
+		var b trouble.Builder
+
+		err := b.New("failed to do something")
+		require.EqualError(t, err, "failed to do something")
+		require.Empty(t, attributesOf(err))
+
+		err = b.With("key", "value").New("failed to do something")
+		require.EqualError(t, err, "failed to do something")
+		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+	})
+}
+
 func TestBuilder_New(t *testing.T) {
 	b := trouble.With("key", "value")
 

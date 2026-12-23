@@ -24,6 +24,11 @@ func attributesOf(err error) []attribute {
 	return attrs
 }
 
+var (
+	_ error                         = multiError{}
+	_ interface{ Unwrap() []error } = multiError{}
+)
+
 type multiError []error
 
 func (e multiError) Error() string {

@@ -60,7 +60,6 @@ func TestAttributesOf(t *testing.T) {
 		attrs := []attribute{}
 		for key, value := range trouble.AttributesOf(err) {
 			attrs = append(attrs, attribute{key, value})
-
 			break
 		}
 

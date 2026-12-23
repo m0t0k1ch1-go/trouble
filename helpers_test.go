@@ -25,12 +25,12 @@ func attributesOf(err error) []attribute {
 
 type multiError []error
 
-func (errs multiError) Error() string {
+func (e multiError) Error() string {
 	return "multiple errors"
 }
 
-func (errs multiError) Unwrap() []error {
-	return errs
+func (e multiError) Unwrap() []error {
+	return e
 }
 
 func stackTraceOf(t *testing.T, err error) []uintptr {

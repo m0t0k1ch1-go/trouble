@@ -11,7 +11,7 @@ import (
 )
 
 func TestAttributesOf(t *testing.T) {
-	t.Run("nil error", func(t *testing.T) {
+	t.Run("be nil", func(t *testing.T) {
 		require.Empty(t, attributesOf(nil))
 	})
 
@@ -50,7 +50,7 @@ func TestAttributesOf(t *testing.T) {
 		}, attributesOf(err))
 	})
 
-	t.Run("early break", func(t *testing.T) {
+	t.Run("break early", func(t *testing.T) {
 		err := trouble.With("key1", "value1").With("key2", "value2").New("failed to do something")
 
 		attrs := []attribute{}

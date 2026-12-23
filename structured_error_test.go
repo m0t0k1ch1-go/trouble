@@ -75,7 +75,7 @@ func TestStructuredError_Format(t *testing.T) {
 	})
 
 	t.Run("message and details", func(t *testing.T) {
-		fileLinePattern := regexp.MustCompile(`\t.+/(.+):\d+`)
+		fileLineRegexp := regexp.MustCompile(`\t.+/(.+):\d+`)
 
 		tcs := []struct {
 			name string
@@ -235,7 +235,7 @@ branches:
 
 		for _, tc := range tcs {
 			t.Run(tc.name, func(t *testing.T) {
-				require.Equal(t, tc.want, fileLinePattern.ReplaceAllString(fmt.Sprintf("%+v", tc.in), "\t$1"))
+				require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(fmt.Sprintf("%+v", tc.in), "\t$1"))
 			})
 		}
 	})

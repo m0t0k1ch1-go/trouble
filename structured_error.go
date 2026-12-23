@@ -2,6 +2,7 @@ package trouble
 
 import (
 	"fmt"
+	"log/slog"
 	"runtime"
 	"slices"
 	"strings"
@@ -16,6 +17,7 @@ var (
 	_ interface{ Unwrap() error }         = &structuredError{}
 	_ interface{ StackTrace() []uintptr } = &structuredError{} // sentry-go calls StackTrace via reflection to extract the stack trace
 	_ fmt.Formatter                       = &structuredError{}
+	_ slog.LogValuer                      = &structuredError{}
 )
 
 type structuredError struct {
@@ -68,6 +70,10 @@ func (e *structuredError) Format(s fmt.State, verb rune) {
 	}
 
 	fmt.Fprintf(s, fmt.FormatString(s, verb), e.Error())
+}
+
+func (e *structuredError) LogValue() slog.Value {
+	return slog.AnyValue(newReport(e).logValue())
 }
 
 func (e *structuredError) title() string {

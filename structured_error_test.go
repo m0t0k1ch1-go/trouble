@@ -1,8 +1,12 @@
 package trouble_test
 
 import (
+	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"testing"
 
@@ -239,4 +243,88 @@ branches:
 			})
 		}
 	})
+}
+
+func TestStructuredError_LogValue(t *testing.T) {
+	originalErr1 := errors.New("original error 1")
+	originalErr2 := errors.New("original error 2")
+
+	fileLineRegexp := regexp.MustCompile(`\\t[^\\"]+/([^\\"]+):\d+`)
+
+	tcs := []struct {
+		name string
+		in   error
+		want string
+	}{
+		{
+			"error with attributes",
+			trouble.With("key1", "value1").With("key2", 2).New("failed to do something"),
+			`{
+  "message": "failed to do something",
+  "details": [
+    {
+      "message": "failed to do something",
+      "attributes": [
+        {
+          "key1": "value1"
+        },
+        {
+          "key2": 2
+        }
+      ],
+      "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
+    }
+  ]
+}`,
+		},
+		{
+			"joined errors",
+			trouble.Wrapf(
+				trouble.Join(originalErr1, wrapError(originalErr2, "failed to do another thing")),
+				"failed to do everything",
+			),
+			`{
+  "message": "failed to do everything: original error 1\nfailed to do another thing: original error 2",
+  "details": [
+    {
+      "message": "failed to do everything",
+      "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
+    },
+    {
+      "message": "joined errors",
+      "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
+    }
+  ],
+  "branches": [
+    {
+      "message": "original error 1"
+    },
+    {
+      "message": "failed to do another thing: original error 2",
+      "details": [
+        {
+          "message": "failed to do another thing",
+          "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.wrapError\n\thelpers_test.go\ngithub.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
+        }
+      ]
+    }
+  ]
+}`,
+		},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			slog.New(slog.NewJSONHandler(&buf, nil)).Error("", slog.Any("error", tc.in))
+
+			var record struct {
+				Error jsontext.Value `json:"error"`
+			}
+			require.NoError(t, json.Unmarshal(buf.Bytes(), &record))
+			require.NoError(t, record.Error.Indent(jsontext.WithIndent("  ")))
+
+			require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(string(record.Error), `\t$1`))
+		})
+	}
 }

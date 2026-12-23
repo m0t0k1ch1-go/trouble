@@ -62,6 +62,22 @@ func (r report) body() string {
 	return strings.Join(sections, "\n")
 }
 
+func (r report) logValue() reportLogValue {
+	logValue := reportLogValue{
+		Message: r.msg,
+	}
+
+	for _, rd := range r.details {
+		logValue.Details = append(logValue.Details, rd.logValue())
+	}
+
+	for _, branch := range r.branches {
+		logValue.Branches = append(logValue.Branches, branch.logValue())
+	}
+
+	return logValue
+}
+
 type reportDetail struct {
 	title  string
 	attrs  []attribute
@@ -92,6 +108,31 @@ func (rd reportDetail) body() string {
 	sections = append(sections, "stacktrace:\n"+indentLines(strings.Join(rd.frames, "\n")))
 
 	return strings.Join(sections, "\n")
+}
+
+func (rd reportDetail) logValue() reportDetailLogValue {
+	logValue := reportDetailLogValue{
+		Message:    rd.title,
+		Stacktrace: strings.Join(rd.frames, "\n"),
+	}
+
+	for _, attr := range rd.attrs {
+		logValue.Attributes = append(logValue.Attributes, map[string]any{attr.key: attr.value})
+	}
+
+	return logValue
+}
+
+type reportLogValue struct {
+	Message  string                 `json:"message"`
+	Details  []reportDetailLogValue `json:"details,omitempty"`
+	Branches []reportLogValue       `json:"branches,omitempty"`
+}
+
+type reportDetailLogValue struct {
+	Message    string           `json:"message"`
+	Attributes []map[string]any `json:"attributes,omitempty"`
+	Stacktrace string           `json:"stacktrace"`
 }
 
 func indentLines(s string) string {

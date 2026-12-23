@@ -20,10 +20,12 @@ func newReport(err error, outerFrames []string) report {
 
 	for ; err != nil; err = errors.Unwrap(err) {
 		switch err := err.(type) {
+
 		case *structuredError:
-			d := newReportDetail(err, outerFrames)
-			r.details = append(r.details, d)
-			outerFrames = d.frames
+			rd := newReportDetail(err, outerFrames)
+			r.details = append(r.details, rd)
+			outerFrames = rd.frames
+
 		case interface{ Unwrap() []error }:
 			for _, err := range err.Unwrap() {
 				if err == nil {
@@ -40,8 +42,8 @@ func newReport(err error, outerFrames []string) report {
 
 func (r report) body() string {
 	sections := []string{}
-	for _, d := range r.details {
-		sections = append(sections, d.text())
+	for _, rd := range r.details {
+		sections = append(sections, rd.text())
 	}
 	if len(r.branches) > 0 {
 		items := []string{}
@@ -83,28 +85,28 @@ func newReportDetail(structuredErr *structuredError, outerFrames []string) repor
 	}
 }
 
-func (d reportDetail) stackTrace() string {
-	lines := d.frames[:len(d.frames)-d.commonFrameCount]
-	if d.commonFrameCount > 0 {
-		lines = slices.Concat(lines, []string{fmt.Sprintf("... %d more", d.commonFrameCount)})
+func (rd reportDetail) stackTrace() string {
+	lines := rd.frames[:len(rd.frames)-rd.commonFrameCount]
+	if rd.commonFrameCount > 0 {
+		lines = slices.Concat(lines, []string{fmt.Sprintf("... %d more", rd.commonFrameCount)})
 	}
 
 	return strings.Join(lines, "\n")
 }
 
-func (d reportDetail) text() string {
+func (rd reportDetail) text() string {
 	sections := []string{}
-	if len(d.attrs) > 0 {
+	if len(rd.attrs) > 0 {
 		lines := []string{}
-		for _, attr := range d.attrs {
+		for _, attr := range rd.attrs {
 			lines = append(lines, fmt.Sprintf("%s: %v", attr.key, attr.value))
 		}
 
 		sections = append(sections, "attributes:\n"+indentLines(strings.Join(lines, "\n")))
 	}
-	sections = append(sections, "stacktrace:\n"+indentLines(d.stackTrace()))
+	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace()))
 
-	return d.title + "\n" + indentLines(strings.Join(sections, "\n"))
+	return rd.title + "\n" + indentLines(strings.Join(sections, "\n"))
 }
 
 func indentLines(s string) string {

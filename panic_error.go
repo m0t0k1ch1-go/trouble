@@ -6,7 +6,8 @@ import (
 )
 
 var (
-	_ error = &panicError{}
+	_ error                       = &panicError{}
+	_ interface{ Unwrap() error } = &panicError{}
 )
 
 type panicError struct {

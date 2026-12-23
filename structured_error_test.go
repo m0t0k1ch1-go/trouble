@@ -179,14 +179,14 @@ joined errors
     github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
     	structured_error_test.go
     ... 1 more
-  errors:
-    [0] original error 1
-    [1] failed to do another thing: original error 2
-      failed to do another thing
-        stacktrace:
-          github.com/m0t0k1ch1-go/trouble_test.wrapError
-          	structured_error_test.go
-          ... 2 more`,
+errors:
+  [0] original error 1
+  [1] failed to do another thing: original error 2
+    failed to do another thing
+      stacktrace:
+        github.com/m0t0k1ch1-go/trouble_test.wrapError
+        	structured_error_test.go
+        ... 2 more`,
 			},
 			{
 				"nested joined errors",
@@ -201,13 +201,13 @@ joined errors
     	structured_error_test.go
     testing.tRunner
     	testing.go
-  errors:
-    [0] original error 1
-    [1] original error 1
-        original error 2
-      errors:
-        [0] original error 1
-        [1] original error 2`,
+errors:
+  [0] original error 1
+  [1] original error 1
+      original error 2
+    errors:
+      [0] original error 1
+      [1] original error 2`,
 			},
 			{
 				"multiple errors with nil",
@@ -220,8 +220,8 @@ failed to do everything
     	structured_error_test.go
     testing.tRunner
     	testing.go
-  errors:
-    [0] original error 1`,
+errors:
+  [0] original error 1`,
 			},
 		}
 

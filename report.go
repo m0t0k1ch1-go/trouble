@@ -43,7 +43,6 @@ func (r report) body() string {
 	for _, d := range r.details {
 		sections = append(sections, d.text())
 	}
-
 	if len(r.errs) > 0 {
 		items := []string{}
 		for i, errReport := range r.errs {
@@ -55,12 +54,7 @@ func (r report) body() string {
 			items = append(items, item)
 		}
 
-		section := "errors:\n" + indentLines(strings.Join(items, "\n"))
-		if len(sections) == 0 {
-			return section
-		}
-
-		sections[len(sections)-1] += "\n" + indentLines(section)
+		sections = append(sections, "errors:\n"+indentLines(strings.Join(items, "\n")))
 	}
 
 	return strings.Join(sections, "\n")

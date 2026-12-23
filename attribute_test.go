@@ -11,7 +11,7 @@ import (
 )
 
 func TestAttributesOf(t *testing.T) {
-	t.Run("be nil", func(t *testing.T) {
+	t.Run("pass nil error", func(t *testing.T) {
 		require.Empty(t, attributesOf(nil))
 	})
 

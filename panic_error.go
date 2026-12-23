@@ -13,11 +13,10 @@ type panicError struct {
 	value any
 }
 
-// IsPanic reports whether any error in err's tree was returned by [Recover] or [Builder.Recover].
-func IsPanic(err error) bool {
-	_, ok := errors.AsType[*panicError](err)
-
-	return ok
+func newPanicError(value any) error {
+	return &panicError{
+		value: value,
+	}
 }
 
 func (e *panicError) Error() string {
@@ -25,7 +24,17 @@ func (e *panicError) Error() string {
 }
 
 func (e *panicError) Unwrap() error {
-	err, _ := e.value.(error)
+	err, ok := e.value.(error)
+	if !ok {
+		return nil
+	}
 
 	return err
+}
+
+// IsPanic reports whether any error in err's tree was returned by [Recover] or [Builder.Recover].
+func IsPanic(err error) bool {
+	_, ok := errors.AsType[*panicError](err)
+
+	return ok
 }

@@ -82,7 +82,7 @@ func (b Builder) join(errs ...error) error {
 func (b Builder) recover(f func()) (err error) {
 	defer func() {
 		if value := recover(); value != nil {
-			err = newStructuredError("", &panicError{value}, b.attrs)
+			err = newStructuredError("", newPanicError(value), b.attrs)
 		}
 	}()
 

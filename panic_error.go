@@ -13,9 +13,9 @@ type panicError struct {
 	value any
 }
 
-func newPanicError(value any) error {
+func newPanicError(v any) error {
 	return &panicError{
-		value: value,
+		value: v,
 	}
 }
 

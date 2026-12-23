@@ -8,9 +8,9 @@ import (
 )
 
 type report struct {
-	msg     string
-	details []reportDetail
-	errs    []report
+	msg      string
+	details  []reportDetail
+	branches []report
 }
 
 func newReport(err error, outerFrames []string) report {
@@ -30,7 +30,7 @@ func newReport(err error, outerFrames []string) report {
 					continue
 				}
 
-				r.errs = append(r.errs, newReport(err, outerFrames))
+				r.branches = append(r.branches, newReport(err, outerFrames))
 			}
 		}
 	}
@@ -43,18 +43,18 @@ func (r report) body() string {
 	for _, d := range r.details {
 		sections = append(sections, d.text())
 	}
-	if len(r.errs) > 0 {
+	if len(r.branches) > 0 {
 		items := []string{}
-		for i, errReport := range r.errs {
-			item := fmt.Sprintf("[%d] %s", i, strings.ReplaceAll(errReport.msg, "\n", "\n    "))
-			if body := errReport.body(); len(body) > 0 {
+		for i, branch := range r.branches {
+			item := fmt.Sprintf("[%d] %s", i, strings.ReplaceAll(branch.msg, "\n", "\n    "))
+			if body := branch.body(); len(body) > 0 {
 				item += "\n" + indentLines(body)
 			}
 
 			items = append(items, item)
 		}
 
-		sections = append(sections, "errors:\n"+indentLines(strings.Join(items, "\n")))
+		sections = append(sections, "branches:\n"+indentLines(strings.Join(items, "\n")))
 	}
 
 	return strings.Join(sections, "\n")

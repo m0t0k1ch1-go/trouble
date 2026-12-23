@@ -179,7 +179,7 @@ joined errors
     github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
     	structured_error_test.go
     ... 1 more
-errors:
+branches:
   [0] original error 1
   [1] failed to do another thing: original error 2
     failed to do another thing
@@ -201,11 +201,11 @@ joined errors
     	structured_error_test.go
     testing.tRunner
     	testing.go
-errors:
+branches:
   [0] original error 1
   [1] original error 1
       original error 2
-    errors:
+    branches:
       [0] original error 1
       [1] original error 2`,
 			},
@@ -220,7 +220,7 @@ failed to do everything
     	structured_error_test.go
     testing.tRunner
     	testing.go
-errors:
+branches:
   [0] original error 1`,
 			},
 		}

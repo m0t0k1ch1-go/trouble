@@ -50,6 +50,6 @@ func topFunctionOf(t *testing.T, err error) string {
 	return frame.Function
 }
 
-func wrapError(err error) error {
-	return trouble.Wrapf(err, "failed to do another thing")
+func wrapError(err error, msg string) error {
+	return trouble.Wrapf(err, "%s", msg)
 }

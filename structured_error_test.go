@@ -127,7 +127,7 @@ failed to do something
 			},
 			{
 				"error wrapped in another function",
-				wrapError(trouble.New("failed to do something")),
+				wrapError(trouble.New("failed to do something"), "failed to do another thing"),
 				`failed to do another thing: failed to do something
 
 failed to do another thing
@@ -166,7 +166,7 @@ panic: panic value
 			{
 				"joined errors",
 				trouble.Wrapf(
-					trouble.Join(originalErr1, wrapError(originalErr2)),
+					trouble.Join(originalErr1, wrapError(originalErr2, "failed to do another thing")),
 					"failed to do everything",
 				),
 				`failed to do everything: original error 1

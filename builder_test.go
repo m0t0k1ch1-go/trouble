@@ -62,6 +62,7 @@ func TestBuilder_New(t *testing.T) {
 
 func TestBuilder_Errorf(t *testing.T) {
 	b := trouble.With("key", "value")
+
 	originalErr1 := errors.New("original error 1")
 	originalErr2 := errors.New("original error 2")
 
@@ -93,6 +94,7 @@ func TestBuilder_Errorf(t *testing.T) {
 
 func TestBuilder_Wrapf(t *testing.T) {
 	b := trouble.With("key", "value")
+
 	originalErr := errors.New("original error")
 
 	t.Run("wrap nil error", func(t *testing.T) {
@@ -111,6 +113,7 @@ func TestBuilder_Wrapf(t *testing.T) {
 
 func TestBuilder_Join(t *testing.T) {
 	b := trouble.With("key", "value")
+
 	originalErr1 := errors.New("original error 1")
 	originalErr2 := errors.New("original error 2")
 

@@ -22,7 +22,7 @@ type attribute struct {
 }
 
 func (a attribute) logValue() map[string]any {
-	// encoding/json cannot marshal NaN and infinities, so they are converted to strings
+	// encoding/json cannot marshal NaN and infinities
 	if v := reflect.ValueOf(a.value); v.CanFloat() {
 		if f := v.Float(); math.IsNaN(f) || math.IsInf(f, 0) {
 			return map[string]any{a.key: fmt.Sprint(f)}

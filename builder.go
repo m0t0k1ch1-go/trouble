@@ -32,6 +32,11 @@ func (b Builder) Join(errs ...error) error {
 	return b.join(errs...)
 }
 
+// Recover is like the [Recover] function but returns an error that has the attributes of b.
+func (b Builder) Recover(f func()) error {
+	return b.recover(f)
+}
+
 // a generic method must be declared after Errorf and Wrapf; otherwise, go vet (as of Go 1.27) may not check calls to Errorf and Wrapf in other packages
 
 // With returns a new [Builder] that has the attributes of b and an attribute with the given key and value.
@@ -72,4 +77,16 @@ func (b Builder) join(errs ...error) error {
 	}
 
 	return newStructuredError("", err, b.attrs)
+}
+
+func (b Builder) recover(f func()) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = newStructuredError("", newPanicError(r), b.attrs)
+		}
+	}()
+
+	f()
+
+	return nil
 }

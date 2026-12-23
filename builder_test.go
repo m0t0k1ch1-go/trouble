@@ -145,6 +145,34 @@ func TestBuilder_Join(t *testing.T) {
 	})
 }
 
+func TestBuilder_Recover(t *testing.T) {
+	b := trouble.With("key", "value")
+
+	originalErr := errors.New("original error")
+
+	t.Run("do not panic", func(t *testing.T) {
+		err := b.Recover(func() {})
+		require.NoError(t, err)
+	})
+
+	t.Run("panic with error", func(t *testing.T) {
+		err := b.Recover(func() { panic(originalErr) })
+		require.EqualError(t, err, "panic: original error")
+		require.ErrorIs(t, err, originalErr)
+		require.True(t, trouble.IsPanic(err))
+		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Recover.func2.1", topFunctionOf(t, err))
+	})
+
+	t.Run("panic with non-error value", func(t *testing.T) {
+		err := b.Recover(func() { panic("original value") })
+		require.EqualError(t, err, "panic: original value")
+		require.True(t, trouble.IsPanic(err))
+		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Recover.func3.1", topFunctionOf(t, err))
+	})
+}
+
 func TestBuilder_With(t *testing.T) {
 	t.Run("add different key", func(t *testing.T) {
 		err := trouble.With("key1", "value1").With("key2", "value2").New("failed to do something")

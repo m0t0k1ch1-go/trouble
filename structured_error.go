@@ -24,7 +24,9 @@ type structuredError struct {
 func newStructuredError(msg string, err error, attrs []attribute) error {
 	var pcs [maxStackDepth]uintptr
 
-	// skip runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method that calls it
+	// Skip the four frames that should not appear at the top of the stack trace.
+	// Usually, they are runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method that calls it.
+	// In Builder.recover, they are runtime.Callers, newStructuredError, the deferred function, and runtime.gopanic.
 	n := runtime.Callers(4, pcs[:])
 
 	return &structuredError{

@@ -7,21 +7,21 @@ import (
 )
 
 type report struct {
-	msg      string
-	details  []reportDetail
-	branches []report
+	Message  string         `json:"message"`
+	Details  []reportDetail `json:"details,omitempty"`
+	Branches []report       `json:"branches,omitempty"`
 }
 
 func newReport(err error) report {
 	r := report{
-		msg: err.Error(),
+		Message: err.Error(),
 	}
 
 	for ; err != nil; err = errors.Unwrap(err) {
 		switch err := err.(type) {
 
 		case *structuredError:
-			r.details = append(r.details, newReportDetail(err))
+			r.Details = append(r.Details, newReportDetail(err))
 
 		case interface{ Unwrap() []error }:
 			for _, wrappedErr := range err.Unwrap() {
@@ -29,7 +29,7 @@ func newReport(err error) report {
 					continue
 				}
 
-				r.branches = append(r.branches, newReport(wrappedErr))
+				r.Branches = append(r.Branches, newReport(wrappedErr))
 			}
 		}
 	}
@@ -40,15 +40,15 @@ func newReport(err error) report {
 func (r report) body() string {
 	sections := []string{}
 
-	for _, rd := range r.details {
-		sections = append(sections, rd.title+"\n"+indentLines(rd.body()))
+	for _, rd := range r.Details {
+		sections = append(sections, rd.Title+"\n"+indentLines(rd.body()))
 	}
 
-	if len(r.branches) > 0 {
+	if len(r.Branches) > 0 {
 		branchStrs := []string{}
 
-		for idx, branch := range r.branches {
-			branchStr := fmt.Sprintf("[%d] %s", idx, strings.ReplaceAll(branch.msg, "\n", "\n    "))
+		for idx, branch := range r.Branches {
+			branchStr := fmt.Sprintf("[%d] %s", idx, strings.ReplaceAll(branch.Message, "\n", "\n    "))
 			if body := branch.body(); len(body) > 0 {
 				branchStr += "\n" + indentLines(body)
 			}
@@ -62,77 +62,36 @@ func (r report) body() string {
 	return strings.Join(sections, "\n")
 }
 
-func (r report) logValue() reportLogValue {
-	logValue := reportLogValue{
-		Message: r.msg,
-	}
-
-	for _, rd := range r.details {
-		logValue.Details = append(logValue.Details, rd.logValue())
-	}
-
-	for _, branch := range r.branches {
-		logValue.Branches = append(logValue.Branches, branch.logValue())
-	}
-
-	return logValue
-}
-
 type reportDetail struct {
-	title      string
-	attrs      []attribute
-	stackTrace string
+	Title      string      `json:"title"`
+	Attributes []attribute `json:"attributes,omitempty"`
+	StackTrace string      `json:"stacktrace"`
 }
 
 func newReportDetail(structuredErr *structuredError) reportDetail {
 	return reportDetail{
-		title:      structuredErr.title(),
-		attrs:      structuredErr.attrs,
-		stackTrace: strings.Join(structuredErr.frames(), "\n"),
+		Title:      structuredErr.title(),
+		Attributes: structuredErr.attrs,
+		StackTrace: strings.Join(structuredErr.frames(), "\n"),
 	}
 }
 
 func (rd reportDetail) body() string {
 	sections := []string{}
 
-	if len(rd.attrs) > 0 {
+	if len(rd.Attributes) > 0 {
 		attrStrs := []string{}
 
-		for _, attr := range rd.attrs {
+		for _, attr := range rd.Attributes {
 			attrStrs = append(attrStrs, attr.String())
 		}
 
 		sections = append(sections, "attributes:\n"+indentLines(strings.Join(attrStrs, "\n")))
 	}
 
-	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace))
+	sections = append(sections, "stacktrace:\n"+indentLines(rd.StackTrace))
 
 	return strings.Join(sections, "\n")
-}
-
-func (rd reportDetail) logValue() reportDetailLogValue {
-	logValue := reportDetailLogValue{
-		Title:      rd.title,
-		StackTrace: rd.stackTrace,
-	}
-
-	for _, attr := range rd.attrs {
-		logValue.Attributes = append(logValue.Attributes, attr.logValue())
-	}
-
-	return logValue
-}
-
-type reportLogValue struct {
-	Message  string                 `json:"message"`
-	Details  []reportDetailLogValue `json:"details,omitempty"`
-	Branches []reportLogValue       `json:"branches,omitempty"`
-}
-
-type reportDetailLogValue struct {
-	Title      string           `json:"title"`
-	Attributes []map[string]any `json:"attributes,omitempty"`
-	StackTrace string           `json:"stacktrace"`
 }
 
 func indentLines(s string) string {

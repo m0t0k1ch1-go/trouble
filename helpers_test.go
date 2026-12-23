@@ -16,6 +16,7 @@ type attribute struct {
 
 func attributesOf(err error) []attribute {
 	attrs := []attribute{}
+
 	for key, value := range trouble.AttributesOf(err) {
 		attrs = append(attrs, attribute{key, value})
 	}

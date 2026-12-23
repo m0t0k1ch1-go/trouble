@@ -14,22 +14,39 @@ func TestIsPanic(t *testing.T) {
 	originalErr := errors.New("original error")
 	panicErr := trouble.Recover(func() { panic("original value") })
 
-	t.Run("pass nil error", func(t *testing.T) {
-		require.False(t, trouble.IsPanic(nil))
-	})
+	tcs := []struct {
+		name string
+		in   error
+		want bool
+	}{
+		{
+			"nil error",
+			nil,
+			false,
+		},
+		{
+			"non-panic error",
+			trouble.Wrapf(originalErr, "failed to do something"),
+			false,
+		},
+		{
+			"wrapped panic error",
+			trouble.Wrapf(
+				fmt.Errorf("failed to do something: %w", panicErr),
+				"failed to do another thing",
+			),
+			true,
+		},
+		{
+			"joined panic error",
+			trouble.Join(originalErr, panicErr),
+			true,
+		},
+	}
 
-	t.Run("wrap non-panic error", func(t *testing.T) {
-		require.False(t, trouble.IsPanic(trouble.Wrapf(originalErr, "failed to do something")))
-	})
-
-	t.Run("wrap panic error", func(t *testing.T) {
-		require.True(t, trouble.IsPanic(trouble.Wrapf(
-			fmt.Errorf("failed to do something: %w", panicErr),
-			"failed to do another thing",
-		)))
-	})
-
-	t.Run("wrap non-panic error and panic error", func(t *testing.T) {
-		require.True(t, trouble.IsPanic(trouble.Join(originalErr, panicErr)))
-	})
+	for _, tc := range tcs {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, trouble.IsPanic(tc.in))
+		})
+	}
 }

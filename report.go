@@ -79,16 +79,16 @@ func (r report) logValue() reportLogValue {
 }
 
 type reportDetail struct {
-	title  string
-	attrs  []attribute
-	frames []string
+	title      string
+	attrs      []attribute
+	stackTrace string
 }
 
 func newReportDetail(structuredErr *structuredError) reportDetail {
 	return reportDetail{
-		title:  structuredErr.title(),
-		attrs:  structuredErr.attrs,
-		frames: structuredErr.frames(),
+		title:      structuredErr.title(),
+		attrs:      structuredErr.attrs,
+		stackTrace: strings.Join(structuredErr.frames(), "\n"),
 	}
 }
 
@@ -99,13 +99,13 @@ func (rd reportDetail) body() string {
 		attrStrs := []string{}
 
 		for _, attr := range rd.attrs {
-			attrStrs = append(attrStrs, fmt.Sprintf("%s: %v", attr.key, attr.value))
+			attrStrs = append(attrStrs, attr.String())
 		}
 
 		sections = append(sections, "attributes:\n"+indentLines(strings.Join(attrStrs, "\n")))
 	}
 
-	sections = append(sections, "stacktrace:\n"+indentLines(strings.Join(rd.frames, "\n")))
+	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace))
 
 	return strings.Join(sections, "\n")
 }
@@ -113,7 +113,7 @@ func (rd reportDetail) body() string {
 func (rd reportDetail) logValue() reportDetailLogValue {
 	logValue := reportDetailLogValue{
 		Title:      rd.title,
-		StackTrace: strings.Join(rd.frames, "\n"),
+		StackTrace: rd.stackTrace,
 	}
 
 	for _, attr := range rd.attrs {

@@ -7,6 +7,10 @@ import (
 	"reflect"
 )
 
+var (
+	_ fmt.Stringer = attribute{}
+)
+
 // AttributeValue is a constraint that permits any type whose underlying type is a string, integer, floating-point number, or boolean.
 type AttributeValue interface {
 	~string |
@@ -19,6 +23,10 @@ type AttributeValue interface {
 type attribute struct {
 	key   string
 	value any
+}
+
+func (a attribute) String() string {
+	return fmt.Sprintf("%s: %v", a.key, a.value)
 }
 
 func (a attribute) logValue() map[string]any {

@@ -89,6 +89,30 @@ func TestJoin(t *testing.T) {
 	})
 }
 
+func TestRecover(t *testing.T) {
+	originalErr := errors.New("original error")
+
+	t.Run("do not panic", func(t *testing.T) {
+		err := trouble.Recover(func() {})
+		require.NoError(t, err)
+	})
+
+	t.Run("panic with error", func(t *testing.T) {
+		err := trouble.Recover(func() { panic(originalErr) })
+		require.EqualError(t, err, "panic: original error")
+		require.ErrorIs(t, err, originalErr)
+		require.True(t, trouble.IsPanic(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestRecover.func2.1", topFunctionOf(t, err))
+	})
+
+	t.Run("panic with non-error value", func(t *testing.T) {
+		err := trouble.Recover(func() { panic("original value") })
+		require.EqualError(t, err, "panic: original value")
+		require.True(t, trouble.IsPanic(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestRecover.func3.1", topFunctionOf(t, err))
+	})
+}
+
 func TestWith(t *testing.T) {
 	err := trouble.With("key", "value").New("failed to do something")
 	require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))

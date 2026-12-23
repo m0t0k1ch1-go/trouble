@@ -27,6 +27,14 @@ func Join(errs ...error) error {
 	return Builder{}.join(errs...)
 }
 
+// Recover calls f and, if f panics, returns a new error that describes the panic.
+// It captures the stack trace of the panic.
+// It wraps the panic value if the value is an error.
+// It returns nil if f does not panic.
+func Recover(f func()) error {
+	return Builder{}.recover(f)
+}
+
 // With returns a new [Builder] that has an attribute with the given key and value.
 func With[T AttributeValue](key string, value T) Builder {
 	return Builder{}.With(key, value)

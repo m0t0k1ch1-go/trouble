@@ -25,6 +25,7 @@ func newStructuredError(msg string, err error, attrs []attribute) error {
 	var pcs [maxStackDepth]uintptr
 
 	// skip runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method that calls it
+	// for Builder.recover, the last two are its deferred function and runtime.gopanic
 	n := runtime.Callers(4, pcs[:])
 
 	return &structuredError{

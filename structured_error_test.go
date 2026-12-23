@@ -133,7 +133,7 @@ failed to do something
 failed to do another thing
   stacktrace:
     github.com/m0t0k1ch1-go/trouble_test.wrapError
-    	structured_error_test.go
+    	helpers_test.go
     github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
     	structured_error_test.go
     testing.tRunner
@@ -190,7 +190,7 @@ branches:
     failed to do another thing
       stacktrace:
         github.com/m0t0k1ch1-go/trouble_test.wrapError
-        	structured_error_test.go
+        	helpers_test.go
         github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
         	structured_error_test.go
         testing.tRunner
@@ -239,18 +239,4 @@ branches:
 			})
 		}
 	})
-}
-
-type multiError []error
-
-func (errs multiError) Error() string {
-	return "multiple errors"
-}
-
-func (errs multiError) Unwrap() []error {
-	return errs
-}
-
-func wrapError(err error) error {
-	return trouble.Wrapf(err, "failed to do another thing")
 }

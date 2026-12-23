@@ -23,6 +23,16 @@ func attributesOf(err error) []attribute {
 	return attrs
 }
 
+type multiError []error
+
+func (errs multiError) Error() string {
+	return "multiple errors"
+}
+
+func (errs multiError) Unwrap() []error {
+	return errs
+}
+
 func stackTraceOf(t *testing.T, err error) []uintptr {
 	t.Helper()
 
@@ -38,4 +48,8 @@ func topFunctionOf(t *testing.T, err error) string {
 	frame, _ := runtime.CallersFrames(stackTraceOf(t, err)).Next()
 
 	return frame.Function
+}
+
+func wrapError(err error) error {
+	return trouble.Wrapf(err, "failed to do another thing")
 }

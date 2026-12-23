@@ -1,6 +1,9 @@
 package trouble_test
 
 import (
+	"errors"
+	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -28,4 +31,218 @@ func TestStructuredError_StackTrace(t *testing.T) {
 
 		require.NotZero(t, stackTraceOf(t, err)[0])
 	})
+}
+
+func TestStructuredError_Format(t *testing.T) {
+	originalErr1 := errors.New("original error 1")
+	originalErr2 := errors.New("original error 2")
+
+	t.Run("message only", func(t *testing.T) {
+		err := trouble.Wrapf(originalErr1, "failed to do something")
+
+		tcs := []struct {
+			name string
+			in   string
+			want string
+		}{
+			{
+				"v",
+				"%v",
+				"failed to do something: original error 1",
+			},
+			{
+				"q",
+				"%q",
+				`"failed to do something: original error 1"`,
+			},
+			{
+				"s with width",
+				"%-42s|",
+				"failed to do something: original error 1  |",
+			},
+			{
+				"s with plus flag",
+				"%+s",
+				"failed to do something: original error 1",
+			},
+		}
+
+		for _, tc := range tcs {
+			t.Run(tc.name, func(t *testing.T) {
+				require.Equal(t, tc.want, fmt.Sprintf(tc.in, err))
+			})
+		}
+	})
+
+	t.Run("message and details", func(t *testing.T) {
+		fileLinePattern := regexp.MustCompile(`\t.+/(.+):\d+`)
+
+		tcs := []struct {
+			name string
+			in   error
+			want string
+		}{
+			{
+				"error with attributes",
+				trouble.With("key1", "value1").With("key2", 2).New("failed to do something"),
+				`failed to do something
+
+failed to do something
+  attributes:
+    key1: value1
+    key2: 2
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go`,
+			},
+			{
+				"wrapped error",
+				trouble.With("key", "outer value").Wrapf(
+					fmt.Errorf(
+						"failed to do another thing: %w",
+						trouble.With("key", "inner value").New("failed to do something"),
+					),
+					"failed to do everything",
+				),
+				`failed to do everything: failed to do another thing: failed to do something
+
+failed to do everything
+  attributes:
+    key: outer value
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go
+failed to do something
+  attributes:
+    key: inner value
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    ... 1 more`,
+			},
+			{
+				"error wrapped in another function",
+				wrapError(trouble.New("failed to do something")),
+				`failed to do another thing: failed to do something
+
+failed to do another thing
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.wrapError
+    	structured_error_test.go
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go
+failed to do something
+  stacktrace:
+    ... 2 more`,
+			},
+			{
+				"panic error",
+				trouble.Recover(func() { panic("panic value") }),
+				`panic: panic value
+
+panic: panic value
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2.1
+    	structured_error_test.go
+    github.com/m0t0k1ch1-go/trouble.Builder.recover
+    	builder.go
+    github.com/m0t0k1ch1-go/trouble.Recover
+    	trouble.go
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go`,
+			},
+			{
+				"joined errors",
+				trouble.Wrapf(
+					trouble.Join(originalErr1, wrapError(originalErr2)),
+					"failed to do everything",
+				),
+				`failed to do everything: original error 1
+failed to do another thing: original error 2
+
+failed to do everything
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go
+joined errors
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    ... 1 more
+  errors:
+    [0] original error 1
+    [1] failed to do another thing: original error 2
+      failed to do another thing
+        stacktrace:
+          github.com/m0t0k1ch1-go/trouble_test.wrapError
+          	structured_error_test.go
+          ... 2 more`,
+			},
+			{
+				"nested joined errors",
+				trouble.Join(originalErr1, errors.Join(originalErr1, originalErr2)),
+				`original error 1
+original error 1
+original error 2
+
+joined errors
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go
+  errors:
+    [0] original error 1
+    [1] original error 1
+        original error 2
+      errors:
+        [0] original error 1
+        [1] original error 2`,
+			},
+			{
+				"multiple errors with nil",
+				trouble.Wrapf(multiError{nil, originalErr1}, "failed to do everything"),
+				`failed to do everything: multiple errors
+
+failed to do everything
+  stacktrace:
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go
+  errors:
+    [1] original error 1`,
+			},
+		}
+
+		for _, tc := range tcs {
+			t.Run(tc.name, func(t *testing.T) {
+				require.Equal(t, tc.want, fileLinePattern.ReplaceAllString(fmt.Sprintf("%+v", tc.in), "\t$1"))
+			})
+		}
+	})
+}
+
+type multiError []error
+
+func (errs multiError) Error() string {
+	return "multiple errors"
+}
+
+func (errs multiError) Unwrap() []error {
+	return errs
+}
+
+func wrapError(err error) error {
+	return trouble.Wrapf(err, "failed to do another thing")
 }

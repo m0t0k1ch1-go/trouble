@@ -259,7 +259,7 @@ func TestStructuredError_LogValue(t *testing.T) {
 	}{
 		{
 			"error with attributes",
-			trouble.With("key1", "value1").With("key2", 2).With("key3", 0.5).New("failed to do something"),
+			trouble.With("key1", "value1").With("key2", 2).New("failed to do something"),
 			`{
   "message": "failed to do something",
   "details": [
@@ -271,9 +271,6 @@ func TestStructuredError_LogValue(t *testing.T) {
         },
         {
           "key2": 2
-        },
-        {
-          "key3": 0.5
         }
       ],
       "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
@@ -282,8 +279,8 @@ func TestStructuredError_LogValue(t *testing.T) {
 }`,
 		},
 		{
-			"error with non-finite attributes",
-			trouble.With("key1", math.NaN()).With("key2", math.Inf(1)).With("key3", namedFloat32(math.Inf(-1))).New("failed to do something"),
+			"error with float attributes",
+			trouble.With("key1", 0.5).With("key2", math.NaN()).With("key3", math.Inf(1)).With("key4", namedFloat32(math.Inf(-1))).New("failed to do something"),
 			`{
   "message": "failed to do something",
   "details": [
@@ -291,13 +288,16 @@ func TestStructuredError_LogValue(t *testing.T) {
       "title": "failed to do something",
       "attributes": [
         {
-          "key1": "NaN"
+          "key1": 0.5
         },
         {
-          "key2": "+Inf"
+          "key2": "NaN"
         },
         {
-          "key3": "-Inf"
+          "key3": "+Inf"
+        },
+        {
+          "key4": "-Inf"
         }
       ],
       "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"

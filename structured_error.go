@@ -15,21 +15,23 @@ var (
 )
 
 type structuredError struct {
-	msg string
-	err error
-	pcs []uintptr
+	msg   string
+	err   error
+	attrs []attribute
+	pcs   []uintptr
 }
 
-func newStructuredError(msg string, err error) error {
+func newStructuredError(msg string, err error, attrs []attribute) error {
 	var pcs [maxStackDepth]uintptr
 
-	// skip runtime.Callers, newStructuredError, and the exported function that calls newStructuredError
-	n := runtime.Callers(3, pcs[:])
+	// skip runtime.Callers, newStructuredError, the unexported method of Builder, and the exported function or method that calls it
+	n := runtime.Callers(4, pcs[:])
 
 	return &structuredError{
-		msg: msg,
-		err: err,
-		pcs: slices.Clone(pcs[:n]),
+		msg:   msg,
+		err:   err,
+		attrs: attrs,
+		pcs:   slices.Clone(pcs[:n]),
 	}
 }
 

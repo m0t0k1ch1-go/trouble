@@ -24,12 +24,12 @@ func newReport(err error) report {
 			r.details = append(r.details, newReportDetail(err))
 
 		case interface{ Unwrap() []error }:
-			for _, err := range err.Unwrap() {
-				if err == nil {
+			for _, wrappedErr := range err.Unwrap() {
+				if wrappedErr == nil {
 					continue
 				}
 
-				r.branches = append(r.branches, newReport(err))
+				r.branches = append(r.branches, newReport(wrappedErr))
 			}
 		}
 	}

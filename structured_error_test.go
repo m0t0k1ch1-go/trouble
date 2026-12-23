@@ -122,7 +122,8 @@ failed to do something
   stacktrace:
     github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
     	structured_error_test.go
-    ... 1 more`,
+    testing.tRunner
+    	testing.go`,
 			},
 			{
 				"error wrapped in another function",
@@ -139,7 +140,10 @@ failed to do another thing
     	testing.go
 failed to do something
   stacktrace:
-    ... 2 more`,
+    github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+    	structured_error_test.go
+    testing.tRunner
+    	testing.go`,
 			},
 			{
 				"panic error",
@@ -178,7 +182,8 @@ joined errors
   stacktrace:
     github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
     	structured_error_test.go
-    ... 1 more
+    testing.tRunner
+    	testing.go
 branches:
   [0] original error 1
   [1] failed to do another thing: original error 2
@@ -186,7 +191,10 @@ branches:
       stacktrace:
         github.com/m0t0k1ch1-go/trouble_test.wrapError
         	structured_error_test.go
-        ... 2 more`,
+        github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_Format.func2
+        	structured_error_test.go
+        testing.tRunner
+        	testing.go`,
 			},
 			{
 				"nested joined errors",

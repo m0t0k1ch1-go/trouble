@@ -3,7 +3,6 @@ package trouble
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 )
 
@@ -13,7 +12,7 @@ type report struct {
 	branches []report
 }
 
-func newReport(err error, outerFrames []string) report {
+func newReport(err error) report {
 	r := report{
 		msg: err.Error(),
 	}
@@ -22,9 +21,7 @@ func newReport(err error, outerFrames []string) report {
 		switch err := err.(type) {
 
 		case *structuredError:
-			rd := newReportDetail(err, outerFrames)
-			r.details = append(r.details, rd)
-			outerFrames = rd.frames
+			r.details = append(r.details, newReportDetail(err))
 
 		case interface{ Unwrap() []error }:
 			for _, err := range err.Unwrap() {
@@ -32,7 +29,7 @@ func newReport(err error, outerFrames []string) report {
 					continue
 				}
 
-				r.branches = append(r.branches, newReport(err, outerFrames))
+				r.branches = append(r.branches, newReport(err))
 			}
 		}
 	}
@@ -66,35 +63,17 @@ func (r report) body() string {
 }
 
 type reportDetail struct {
-	title            string
-	attrs            []attribute
-	frames           []string
-	commonFrameCount int
+	title  string
+	attrs  []attribute
+	frames []string
 }
 
-func newReportDetail(structuredErr *structuredError, outerFrames []string) reportDetail {
-	frames := structuredErr.frames()
-
-	n := 0
-	for n < min(len(frames), len(outerFrames)) && frames[len(frames)-1-n] == outerFrames[len(outerFrames)-1-n] {
-		n++
-	}
-
+func newReportDetail(structuredErr *structuredError) reportDetail {
 	return reportDetail{
-		title:            structuredErr.title(),
-		attrs:            structuredErr.attrs,
-		frames:           frames,
-		commonFrameCount: n,
+		title:  structuredErr.title(),
+		attrs:  structuredErr.attrs,
+		frames: structuredErr.frames(),
 	}
-}
-
-func (rd reportDetail) stackTrace() string {
-	lines := rd.frames[:len(rd.frames)-rd.commonFrameCount]
-	if rd.commonFrameCount > 0 {
-		lines = slices.Concat(lines, []string{fmt.Sprintf("... %d more", rd.commonFrameCount)})
-	}
-
-	return strings.Join(lines, "\n")
 }
 
 func (rd reportDetail) body() string {
@@ -110,7 +89,7 @@ func (rd reportDetail) body() string {
 		sections = append(sections, "attributes:\n"+indentLines(strings.Join(attrStrs, "\n")))
 	}
 
-	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace()))
+	sections = append(sections, "stacktrace:\n"+indentLines(strings.Join(rd.frames, "\n")))
 
 	return strings.Join(sections, "\n")
 }

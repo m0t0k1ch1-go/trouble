@@ -62,7 +62,7 @@ func (e *structuredError) StackTrace() []uintptr {
 
 func (e *structuredError) Format(s fmt.State, verb rune) {
 	if verb == 'v' && s.Flag('+') {
-		r := newReport(e, nil)
+		r := newReport(e)
 		fmt.Fprintf(s, "%s\n\n%s", r.msg, r.body())
 		return
 	}

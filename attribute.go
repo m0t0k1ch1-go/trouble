@@ -1,7 +1,10 @@
 package trouble
 
 import (
+	"fmt"
 	"iter"
+	"math"
+	"reflect"
 )
 
 // AttributeValue is a constraint that permits any type whose underlying type is a string, integer, floating-point number, or boolean.
@@ -16,6 +19,17 @@ type AttributeValue interface {
 type attribute struct {
 	key   string
 	value any
+}
+
+func (a attribute) logValue() map[string]any {
+	// encoding/json cannot marshal NaN and infinities, so they are converted to strings
+	if v := reflect.ValueOf(a.value); v.CanFloat() {
+		if f := v.Float(); math.IsNaN(f) || math.IsInf(f, 0) {
+			return map[string]any{a.key: fmt.Sprint(f)}
+		}
+	}
+
+	return map[string]any{a.key: a.value}
 }
 
 // AttributesOf returns an iterator over the attributes of every error in err's tree.

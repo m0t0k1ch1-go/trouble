@@ -117,7 +117,7 @@ func (rd reportDetail) logValue() reportDetailLogValue {
 	}
 
 	for _, attr := range rd.attrs {
-		logValue.Attributes = append(logValue.Attributes, map[string]any{attr.key: attr.value})
+		logValue.Attributes = append(logValue.Attributes, attr.logValue())
 	}
 
 	return logValue

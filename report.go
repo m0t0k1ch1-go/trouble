@@ -42,11 +42,14 @@ func newReport(err error, outerFrames []string) report {
 
 func (r report) body() string {
 	sections := []string{}
+
 	for _, rd := range r.details {
 		sections = append(sections, rd.text())
 	}
+
 	if len(r.branches) > 0 {
 		items := []string{}
+
 		for i, branch := range r.branches {
 			item := fmt.Sprintf("[%d] %s", i, strings.ReplaceAll(branch.msg, "\n", "\n    "))
 			if body := branch.body(); len(body) > 0 {
@@ -96,14 +99,17 @@ func (rd reportDetail) stackTrace() string {
 
 func (rd reportDetail) text() string {
 	sections := []string{}
+
 	if len(rd.attrs) > 0 {
 		lines := []string{}
+
 		for _, attr := range rd.attrs {
 			lines = append(lines, fmt.Sprintf("%s: %v", attr.key, attr.value))
 		}
 
 		sections = append(sections, "attributes:\n"+indentLines(strings.Join(lines, "\n")))
 	}
+
 	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace()))
 
 	return rd.title + "\n" + indentLines(strings.Join(sections, "\n"))

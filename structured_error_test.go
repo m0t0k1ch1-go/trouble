@@ -266,7 +266,7 @@ func TestStructuredError_LogValue(t *testing.T) {
   "message": "failed to do something",
   "details": [
     {
-      "message": "failed to do something",
+      "title": "failed to do something",
       "attributes": [
         {
           "key1": "value1"
@@ -290,7 +290,7 @@ func TestStructuredError_LogValue(t *testing.T) {
   "message": "failed to do something",
   "details": [
     {
-      "message": "failed to do something",
+      "title": "failed to do something",
       "attributes": [
         {
           "key1": "NaN"
@@ -317,11 +317,11 @@ func TestStructuredError_LogValue(t *testing.T) {
   "message": "failed to do everything: original error 1\nfailed to do another thing: original error 2",
   "details": [
     {
-      "message": "failed to do everything",
+      "title": "failed to do everything",
       "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
     },
     {
-      "message": "joined errors",
+      "title": "joined errors",
       "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
     }
   ],
@@ -333,7 +333,7 @@ func TestStructuredError_LogValue(t *testing.T) {
       "message": "failed to do another thing: original error 2",
       "details": [
         {
-          "message": "failed to do another thing",
+          "title": "failed to do another thing",
           "stacktrace": "github.com/m0t0k1ch1-go/trouble_test.wrapError\n\thelpers_test.go\ngithub.com/m0t0k1ch1-go/trouble_test.TestStructuredError_LogValue\n\tstructured_error_test.go\ntesting.tRunner\n\ttesting.go"
         }
       ]

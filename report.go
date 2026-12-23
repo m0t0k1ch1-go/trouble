@@ -112,7 +112,7 @@ func (rd reportDetail) body() string {
 
 func (rd reportDetail) logValue() reportDetailLogValue {
 	logValue := reportDetailLogValue{
-		Message:    rd.title,
+		Title:      rd.title,
 		Stacktrace: strings.Join(rd.frames, "\n"),
 	}
 
@@ -130,7 +130,7 @@ type reportLogValue struct {
 }
 
 type reportDetailLogValue struct {
-	Message    string           `json:"message"`
+	Title      string           `json:"title"`
 	Attributes []map[string]any `json:"attributes,omitempty"`
 	Stacktrace string           `json:"stacktrace"`
 }

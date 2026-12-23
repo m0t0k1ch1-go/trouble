@@ -16,11 +16,27 @@ type attribute struct {
 
 func attributesOf(err error) []attribute {
 	attrs := []attribute{}
+
 	for key, value := range trouble.AttributesOf(err) {
 		attrs = append(attrs, attribute{key, value})
 	}
 
 	return attrs
+}
+
+var (
+	_ error                         = multiError{}
+	_ interface{ Unwrap() []error } = multiError{}
+)
+
+type multiError []error
+
+func (e multiError) Error() string {
+	return "multiple errors"
+}
+
+func (e multiError) Unwrap() []error {
+	return e
 }
 
 func stackTraceOf(t *testing.T, err error) []uintptr {
@@ -38,4 +54,8 @@ func topFunctionOf(t *testing.T, err error) string {
 	frame, _ := runtime.CallersFrames(stackTraceOf(t, err)).Next()
 
 	return frame.Function
+}
+
+func wrapError(err error, msg string) error {
+	return trouble.Wrapf(err, "%s", msg)
 }

@@ -58,6 +58,7 @@ func TestAttributesOf(t *testing.T) {
 		err := trouble.With("key1", "value1").With("key2", "value2").New("failed to do something")
 
 		attrs := []attribute{}
+
 		for key, value := range trouble.AttributesOf(err) {
 			attrs = append(attrs, attribute{key, value})
 			break

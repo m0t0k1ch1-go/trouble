@@ -1,8 +1,10 @@
 package trouble
 
 import (
+	"fmt"
 	"runtime"
 	"slices"
+	"strings"
 )
 
 const (
@@ -13,6 +15,7 @@ var (
 	_ error                               = &structuredError{}
 	_ interface{ Unwrap() error }         = &structuredError{}
 	_ interface{ StackTrace() []uintptr } = &structuredError{} // sentry-go calls StackTrace via reflection to extract the stack trace
+	_ fmt.Formatter                       = &structuredError{}
 )
 
 type structuredError struct {
@@ -55,4 +58,40 @@ func (e *structuredError) Unwrap() error {
 
 func (e *structuredError) StackTrace() []uintptr {
 	return slices.Clone(e.pcs)
+}
+
+func (e *structuredError) Format(s fmt.State, verb rune) {
+	if verb == 'v' && s.Flag('+') {
+		r := newReport(e)
+		fmt.Fprintf(s, "%s\n\n%s", r.msg, r.body())
+		return
+	}
+
+	fmt.Fprintf(s, fmt.FormatString(s, verb), e.Error())
+}
+
+func (e *structuredError) title() string {
+	if len(e.msg) > 0 {
+		return e.msg
+	}
+	if _, ok := e.err.(interface{ Unwrap() []error }); ok {
+		return "joined errors"
+	}
+
+	return e.Error()
+}
+
+func (e *structuredError) frames() []string {
+	callersFrames := runtime.CallersFrames(e.pcs)
+	frames := []string{}
+
+	for {
+		frame, more := callersFrames.Next()
+		if !strings.HasPrefix(frame.Function, "runtime.") {
+			frames = append(frames, fmt.Sprintf("%s\n\t%s:%d", frame.Function, frame.File, frame.Line))
+		}
+		if !more {
+			return frames
+		}
+	}
 }

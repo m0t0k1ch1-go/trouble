@@ -44,7 +44,7 @@ func (r report) body() string {
 	sections := []string{}
 
 	for _, rd := range r.details {
-		sections = append(sections, rd.text())
+		sections = append(sections, rd.title+"\n"+indentLines(rd.body()))
 	}
 
 	if len(r.branches) > 0 {
@@ -97,7 +97,7 @@ func (rd reportDetail) stackTrace() string {
 	return strings.Join(lines, "\n")
 }
 
-func (rd reportDetail) text() string {
+func (rd reportDetail) body() string {
 	sections := []string{}
 
 	if len(rd.attrs) > 0 {
@@ -112,7 +112,7 @@ func (rd reportDetail) text() string {
 
 	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace()))
 
-	return rd.title + "\n" + indentLines(strings.Join(sections, "\n"))
+	return strings.Join(sections, "\n")
 }
 
 func indentLines(s string) string {

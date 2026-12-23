@@ -48,18 +48,18 @@ func (r report) body() string {
 	}
 
 	if len(r.branches) > 0 {
-		branchTexts := []string{}
+		branchStrs := []string{}
 
 		for idx, branch := range r.branches {
-			branchText := fmt.Sprintf("[%d] %s", idx, strings.ReplaceAll(branch.msg, "\n", "\n    "))
+			branchStr := fmt.Sprintf("[%d] %s", idx, strings.ReplaceAll(branch.msg, "\n", "\n    "))
 			if body := branch.body(); len(body) > 0 {
-				branchText += "\n" + indentLines(body)
+				branchStr += "\n" + indentLines(body)
 			}
 
-			branchTexts = append(branchTexts, branchText)
+			branchStrs = append(branchStrs, branchStr)
 		}
 
-		sections = append(sections, "branches:\n"+indentLines(strings.Join(branchTexts, "\n")))
+		sections = append(sections, "branches:\n"+indentLines(strings.Join(branchStrs, "\n")))
 	}
 
 	return strings.Join(sections, "\n")

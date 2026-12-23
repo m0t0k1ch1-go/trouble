@@ -82,9 +82,9 @@ func (e *structuredError) title() string {
 }
 
 func (e *structuredError) frames() []string {
+	callersFrames := runtime.CallersFrames(e.pcs)
 	frames := []string{}
 
-	callersFrames := runtime.CallersFrames(e.pcs)
 	for {
 		frame, more := callersFrames.Next()
 		if !strings.HasPrefix(frame.Function, "runtime.") {

@@ -247,8 +247,6 @@ branches:
 }
 
 func TestStructuredError_LogValue(t *testing.T) {
-	type namedFloat32 float32
-
 	originalErr1 := errors.New("original error 1")
 	originalErr2 := errors.New("original error 2")
 
@@ -354,7 +352,7 @@ func TestStructuredError_LogValue(t *testing.T) {
 			require.NoError(t, json.Unmarshal(buf.Bytes(), &out))
 			require.NoError(t, out.Error.Indent(jsontext.WithIndent("  ")))
 
-			require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(string(out.Error), `\t$1`))
+			require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(string(out.Error), "\\t$1"))
 		})
 	}
 }

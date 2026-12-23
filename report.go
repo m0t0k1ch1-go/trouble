@@ -113,7 +113,7 @@ func (rd reportDetail) body() string {
 func (rd reportDetail) logValue() reportDetailLogValue {
 	logValue := reportDetailLogValue{
 		Title:      rd.title,
-		Stacktrace: strings.Join(rd.frames, "\n"),
+		StackTrace: strings.Join(rd.frames, "\n"),
 	}
 
 	for _, attr := range rd.attrs {
@@ -132,7 +132,7 @@ type reportLogValue struct {
 type reportDetailLogValue struct {
 	Title      string           `json:"title"`
 	Attributes []map[string]any `json:"attributes,omitempty"`
-	Stacktrace string           `json:"stacktrace"`
+	StackTrace string           `json:"stacktrace"`
 }
 
 func indentLines(s string) string {

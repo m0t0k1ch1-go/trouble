@@ -1,13 +1,16 @@
 package trouble
 
 import (
-	"cmp"
 	"iter"
 )
 
 // AttributeValue is a constraint that permits any type whose underlying type is a string, integer, floating-point number, or boolean.
 type AttributeValue interface {
-	cmp.Ordered | ~bool
+	~string |
+		~int | ~int8 | ~int16 | ~int32 | ~int64 |
+		~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr |
+		~float32 | ~float64 |
+		~bool
 }
 
 type attribute struct {

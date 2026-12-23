@@ -11,8 +11,8 @@ import (
 )
 
 func TestIsPanic(t *testing.T) {
-	nonPanicErr := errors.New("original error")
-	panicErr := trouble.Recover(func() { panic("original value") })
+	nonPanicErr := errors.New("non-panic error")
+	panicErr := trouble.Recover(func() { panic("panic value") })
 
 	tcs := []struct {
 		name string

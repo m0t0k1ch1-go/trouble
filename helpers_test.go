@@ -9,6 +9,8 @@ import (
 	"github.com/m0t0k1ch1-go/trouble"
 )
 
+type namedFloat32 float32
+
 type attribute struct {
 	key   string
 	value any

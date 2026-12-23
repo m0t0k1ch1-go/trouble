@@ -1,7 +1,17 @@
 package trouble
 
 import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"fmt"
 	"iter"
+	"math"
+	"reflect"
+)
+
+var (
+	_ fmt.Stringer     = attribute{}
+	_ json.MarshalerTo = attribute{}
 )
 
 // AttributeValue is a constraint that permits any type whose underlying type is a string, integer, floating-point number, or boolean.
@@ -16,6 +26,21 @@ type AttributeValue interface {
 type attribute struct {
 	key   string
 	value any
+}
+
+func (a attribute) String() string {
+	return fmt.Sprintf("%s: %v", a.key, a.value)
+}
+
+func (a attribute) MarshalJSONTo(enc *jsontext.Encoder) error {
+	// encoding/json cannot marshal NaN and infinities
+	if v := reflect.ValueOf(a.value); v.CanFloat() {
+		if f := v.Float(); math.IsNaN(f) || math.IsInf(f, 0) {
+			return json.MarshalEncode(enc, map[string]any{a.key: fmt.Sprint(f)})
+		}
+	}
+
+	return json.MarshalEncode(enc, map[string]any{a.key: a.value})
 }
 
 // AttributesOf returns an iterator over the attributes of every error in err's tree.

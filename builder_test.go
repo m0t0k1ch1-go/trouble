@@ -143,7 +143,7 @@ func TestBuilder_Join(t *testing.T) {
 }
 
 func TestBuilder_With(t *testing.T) {
-	t.Run("add new key", func(t *testing.T) {
+	t.Run("add different key", func(t *testing.T) {
 		err := trouble.With("key1", "value1").With("key2", "value2").New("failed to do something")
 		require.Equal(t, []attribute{
 			{"key1", "value1"},
@@ -151,7 +151,7 @@ func TestBuilder_With(t *testing.T) {
 		}, attributesOf(err))
 	})
 
-	t.Run("add existing key", func(t *testing.T) {
+	t.Run("add same key", func(t *testing.T) {
 		err := trouble.With("key", "value1").With("key", "value2").New("failed to do something")
 		require.Equal(t, []attribute{
 			{"key", "value1"},

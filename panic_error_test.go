@@ -11,7 +11,7 @@ import (
 )
 
 func TestIsPanic(t *testing.T) {
-	originalErr := errors.New("original error")
+	nonPanicErr := errors.New("original error")
 	panicErr := trouble.Recover(func() { panic("original value") })
 
 	tcs := []struct {
@@ -26,7 +26,7 @@ func TestIsPanic(t *testing.T) {
 		},
 		{
 			"non-panic error",
-			trouble.Wrapf(originalErr, "failed to do something"),
+			trouble.Wrapf(nonPanicErr, "failed to do something"),
 			false,
 		},
 		{
@@ -39,7 +39,7 @@ func TestIsPanic(t *testing.T) {
 		},
 		{
 			"joined panic error",
-			trouble.Join(originalErr, panicErr),
+			trouble.Join(nonPanicErr, panicErr),
 			true,
 		},
 	}

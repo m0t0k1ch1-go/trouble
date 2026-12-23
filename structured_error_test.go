@@ -348,13 +348,13 @@ func TestStructuredError_LogValue(t *testing.T) {
 			var buf bytes.Buffer
 			slog.New(slog.NewJSONHandler(&buf, nil)).Error("", slog.Any("error", tc.in))
 
-			var record struct {
+			var out struct {
 				Error jsontext.Value `json:"error"`
 			}
-			require.NoError(t, json.Unmarshal(buf.Bytes(), &record))
-			require.NoError(t, record.Error.Indent(jsontext.WithIndent("  ")))
+			require.NoError(t, json.Unmarshal(buf.Bytes(), &out))
+			require.NoError(t, out.Error.Indent(jsontext.WithIndent("  ")))
 
-			require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(string(record.Error), `\t$1`))
+			require.Equal(t, tc.want, fileLineRegexp.ReplaceAllString(string(out.Error), `\t$1`))
 		})
 	}
 }

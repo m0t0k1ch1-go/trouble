@@ -50,8 +50,8 @@ func (r report) body() string {
 	if len(r.branches) > 0 {
 		items := []string{}
 
-		for i, branch := range r.branches {
-			item := fmt.Sprintf("[%d] %s", i, strings.ReplaceAll(branch.msg, "\n", "\n    "))
+		for idx, branch := range r.branches {
+			item := fmt.Sprintf("[%d] %s", idx, strings.ReplaceAll(branch.msg, "\n", "\n    "))
 			if body := branch.body(); len(body) > 0 {
 				item += "\n" + indentLines(body)
 			}

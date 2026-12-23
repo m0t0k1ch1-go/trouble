@@ -24,9 +24,13 @@ func TestAttributesOf(t *testing.T) {
 	})
 
 	t.Run("wrap one error", func(t *testing.T) {
-		err := trouble.With("key", "inner value").New("failed to do something")
-		err = fmt.Errorf("failed to do another thing: %w", err)
-		err = trouble.With("key", "outer value").Wrapf(err, "failed to do everything")
+		err := trouble.With("key", "outer value").Wrapf(
+			fmt.Errorf(
+				"failed to do another thing: %w",
+				trouble.With("key", "inner value").New("failed to do something"),
+			),
+			"failed to do everything",
+		)
 		require.Equal(t, []attribute{
 			{"key", "outer value"},
 			{"key", "inner value"},
@@ -36,7 +40,7 @@ func TestAttributesOf(t *testing.T) {
 	t.Run("wrap multiple errors", func(t *testing.T) {
 		err := trouble.With("key", "outer value").Join(
 			trouble.With("key", "inner value 1").Wrapf(
-				trouble.With("key", "innermost value").New("failed to do something"),
+				trouble.With("key", "inner value 1-1").New("failed to do something"),
 				"failed to do another thing",
 			),
 			errors.New("original error"),
@@ -45,7 +49,7 @@ func TestAttributesOf(t *testing.T) {
 		require.Equal(t, []attribute{
 			{"key", "outer value"},
 			{"key", "inner value 1"},
-			{"key", "innermost value"},
+			{"key", "inner value 1-1"},
 			{"key", "inner value 2"},
 		}, attributesOf(err))
 	})

@@ -101,13 +101,13 @@ func (rd reportDetail) body() string {
 	sections := []string{}
 
 	if len(rd.attrs) > 0 {
-		lines := []string{}
+		attrStrs := []string{}
 
 		for _, attr := range rd.attrs {
-			lines = append(lines, fmt.Sprintf("%s: %v", attr.key, attr.value))
+			attrStrs = append(attrStrs, fmt.Sprintf("%s: %v", attr.key, attr.value))
 		}
 
-		sections = append(sections, "attributes:\n"+indentLines(strings.Join(lines, "\n")))
+		sections = append(sections, "attributes:\n"+indentLines(strings.Join(attrStrs, "\n")))
 	}
 
 	sections = append(sections, "stacktrace:\n"+indentLines(rd.stackTrace()))

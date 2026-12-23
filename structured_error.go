@@ -11,6 +11,7 @@ const (
 
 var (
 	_ error                               = &structuredError{}
+	_ interface{ Unwrap() error }         = &structuredError{}
 	_ interface{ StackTrace() []uintptr } = &structuredError{} // sentry-go calls StackTrace via reflection to extract the stack trace
 )
 

@@ -13,13 +13,16 @@ func TestBuilder(t *testing.T) {
 	t.Run("zero value", func(t *testing.T) {
 		var b trouble.Builder
 
-		err := b.New("failed to do something")
-		require.EqualError(t, err, "failed to do something")
-		require.Empty(t, attributesOf(err))
-
-		err = b.With("key", "value").New("failed to do something")
-		require.EqualError(t, err, "failed to do something")
-		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		{
+			err := b.New("failed to do something")
+			require.EqualError(t, err, "failed to do something")
+			require.Empty(t, attributesOf(err))
+		}
+		{
+			err := b.With("key", "value").New("failed to do something")
+			require.EqualError(t, err, "failed to do something")
+			require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		}
 	})
 
 	t.Run("no aliasing", func(t *testing.T) {

@@ -21,6 +21,30 @@ func TestBuilder(t *testing.T) {
 		require.EqualError(t, err, "failed to do something")
 		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
 	})
+
+	t.Run("no aliasing", func(t *testing.T) {
+		b := trouble.With("key1", "value1").With("key2", "value2").With("key3", "value3")
+		b1 := b.With("key4", "value4")
+		b2 := b.With("key5", "value5")
+
+		require.Equal(t, []attribute{
+			{"key1", "value1"},
+			{"key2", "value2"},
+			{"key3", "value3"},
+		}, attributesOf(b.New("failed to do something")))
+		require.Equal(t, []attribute{
+			{"key1", "value1"},
+			{"key2", "value2"},
+			{"key3", "value3"},
+			{"key4", "value4"},
+		}, attributesOf(b1.New("failed to do something")))
+		require.Equal(t, []attribute{
+			{"key1", "value1"},
+			{"key2", "value2"},
+			{"key3", "value3"},
+			{"key5", "value5"},
+		}, attributesOf(b2.New("failed to do something")))
+	})
 }
 
 func TestBuilder_New(t *testing.T) {
@@ -116,7 +140,7 @@ func TestBuilder_Join(t *testing.T) {
 }
 
 func TestBuilder_With(t *testing.T) {
-	t.Run("new key", func(t *testing.T) {
+	t.Run("add new key", func(t *testing.T) {
 		err := trouble.With("key1", "value1").With("key2", "value2").New("failed to do something")
 		require.Equal(t, []attribute{
 			{"key1", "value1"},
@@ -124,35 +148,11 @@ func TestBuilder_With(t *testing.T) {
 		}, attributesOf(err))
 	})
 
-	t.Run("existing key", func(t *testing.T) {
+	t.Run("add existing key", func(t *testing.T) {
 		err := trouble.With("key", "value1").With("key", "value2").New("failed to do something")
 		require.Equal(t, []attribute{
 			{"key", "value1"},
 			{"key", "value2"},
 		}, attributesOf(err))
-	})
-
-	t.Run("no aliasing", func(t *testing.T) {
-		b := trouble.With("key1", "value1").With("key2", "value2").With("key3", "value3")
-		b1 := b.With("key4", "value4")
-		b2 := b.With("key5", "value5")
-
-		require.Equal(t, []attribute{
-			{"key1", "value1"},
-			{"key2", "value2"},
-			{"key3", "value3"},
-		}, attributesOf(b.New("failed to do something")))
-		require.Equal(t, []attribute{
-			{"key1", "value1"},
-			{"key2", "value2"},
-			{"key3", "value3"},
-			{"key4", "value4"},
-		}, attributesOf(b1.New("failed to do something")))
-		require.Equal(t, []attribute{
-			{"key1", "value1"},
-			{"key2", "value2"},
-			{"key3", "value3"},
-			{"key5", "value5"},
-		}, attributesOf(b2.New("failed to do something")))
 	})
 }

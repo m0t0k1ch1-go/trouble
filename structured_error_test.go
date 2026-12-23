@@ -221,7 +221,7 @@ failed to do everything
     testing.tRunner
     	testing.go
   errors:
-    [1] original error 1`,
+    [0] original error 1`,
 			},
 		}
 

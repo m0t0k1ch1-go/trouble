@@ -9,11 +9,6 @@ import (
 	"reflect"
 )
 
-var (
-	_ fmt.Stringer     = attribute{}
-	_ json.MarshalerTo = attribute{}
-)
-
 // AttributeValue is a constraint that permits any type whose underlying type is a string, integer, floating-point number, or boolean.
 type AttributeValue interface {
 	~string |
@@ -22,6 +17,11 @@ type AttributeValue interface {
 		~float32 | ~float64 |
 		~bool
 }
+
+var (
+	_ fmt.Stringer     = attribute{}
+	_ json.MarshalerTo = attribute{}
+)
 
 type attribute struct {
 	key   string

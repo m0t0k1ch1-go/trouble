@@ -96,7 +96,11 @@ func TestBuilder_Errorf(t *testing.T) {
 func TestBuilder_Wrap(t *testing.T) {
 	b := trouble.With("key", "value")
 
-	originalErr := &fs.PathError{Op: "open", Path: "file", Err: fs.ErrNotExist}
+	originalErr := &fs.PathError{
+		Op:   "open",
+		Path: "file",
+		Err:  fs.ErrNotExist,
+	}
 
 	t.Run("wrap nil error", func(t *testing.T) {
 		err := b.Wrap(nil)
@@ -107,8 +111,7 @@ func TestBuilder_Wrap(t *testing.T) {
 		err := b.Wrap(originalErr)
 		require.EqualError(t, err, "open file: file does not exist")
 		require.ErrorIs(t, err, originalErr)
-		_, ok := errors.AsType[*fs.PathError](err)
-		require.True(t, ok)
+		require.ErrorAs(t, err, new(*fs.PathError))
 		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Wrap.func2", topFunctionOf(t, err))
 	})

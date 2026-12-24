@@ -22,6 +22,11 @@ func (b Builder) Errorf(format string, args ...any) error {
 	return b.errorf(format, args...)
 }
 
+// Wrap is like the [Wrap] function but returns an error that has the attributes of b.
+func (b Builder) Wrap(err error) error {
+	return b.wrap(err)
+}
+
 // Wrapf is like the [Wrapf] function but returns an error that has the attributes of b.
 func (b Builder) Wrapf(err error, format string, args ...any) error {
 	return b.wrapf(err, format, args...)
@@ -60,6 +65,14 @@ func (b Builder) errorf(format string, args ...any) error {
 	default:
 		return newStructuredError(err.Error(), nil, b.attrs)
 	}
+}
+
+func (b Builder) wrap(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return newStructuredError("", err, b.attrs)
 }
 
 func (b Builder) wrapf(err error, format string, args ...any) error {

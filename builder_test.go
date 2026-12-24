@@ -2,6 +2,7 @@ package trouble_test
 
 import (
 	"errors"
+	"io/fs"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -89,6 +90,30 @@ func TestBuilder_Errorf(t *testing.T) {
 		require.ErrorIs(t, err, originalErr2)
 		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
 		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Errorf.func3", topFunctionOf(t, err))
+	})
+}
+
+func TestBuilder_Wrap(t *testing.T) {
+	b := trouble.With("key", "value")
+
+	originalErr := &fs.PathError{
+		Op:   "open",
+		Path: "file",
+		Err:  fs.ErrNotExist,
+	}
+
+	t.Run("wrap nil error", func(t *testing.T) {
+		err := b.Wrap(nil)
+		require.NoError(t, err)
+	})
+
+	t.Run("wrap one error", func(t *testing.T) {
+		err := b.Wrap(originalErr)
+		require.EqualError(t, err, "open file: file does not exist")
+		require.ErrorIs(t, err, originalErr)
+		require.ErrorAs(t, err, new(*fs.PathError))
+		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Wrap.func2", topFunctionOf(t, err))
 	})
 }
 

@@ -13,6 +13,13 @@ func Errorf(format string, args ...any) error {
 	return Builder{}.errorf(format, args...)
 }
 
+// Wrap returns a new error that wraps err without adding a message.
+// It captures the stack trace of the caller.
+// It returns nil if err is nil.
+func Wrap(err error) error {
+	return Builder{}.wrap(err)
+}
+
 // Wrapf returns a new error that wraps err with a message formatted according to the given format specifier.
 // It captures the stack trace of the caller.
 // It returns nil if err is nil.

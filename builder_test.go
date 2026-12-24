@@ -92,6 +92,34 @@ func TestBuilder_Errorf(t *testing.T) {
 	})
 }
 
+func TestBuilder_Wrap(t *testing.T) {
+	b := trouble.With("key", "value")
+
+	originalErr := errors.New("original error")
+
+	t.Run("wrap nil error", func(t *testing.T) {
+		err := b.Wrap(nil)
+		require.NoError(t, err)
+	})
+
+	t.Run("wrap one error", func(t *testing.T) {
+		err := b.Wrap(originalErr)
+		require.EqualError(t, err, "original error")
+		require.ErrorIs(t, err, originalErr)
+		require.Equal(t, []attribute{{"key", "value"}}, attributesOf(err))
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestBuilder_Wrap.func2", topFunctionOf(t, err))
+	})
+
+	t.Run("wrap typed error", func(t *testing.T) {
+		err := b.Wrap(multiError{originalErr})
+		require.EqualError(t, err, "multiple errors")
+
+		wrappedErr, ok := errors.AsType[multiError](err)
+		require.True(t, ok)
+		require.Equal(t, multiError{originalErr}, wrappedErr)
+	})
+}
+
 func TestBuilder_Wrapf(t *testing.T) {
 	b := trouble.With("key", "value")
 

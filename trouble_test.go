@@ -43,6 +43,31 @@ func TestErrorf(t *testing.T) {
 	})
 }
 
+func TestWrap(t *testing.T) {
+	originalErr := errors.New("original error")
+
+	t.Run("wrap nil error", func(t *testing.T) {
+		err := trouble.Wrap(nil)
+		require.NoError(t, err)
+	})
+
+	t.Run("wrap one error", func(t *testing.T) {
+		err := trouble.Wrap(originalErr)
+		require.EqualError(t, err, "original error")
+		require.ErrorIs(t, err, originalErr)
+		require.Equal(t, "github.com/m0t0k1ch1-go/trouble_test.TestWrap.func2", topFunctionOf(t, err))
+	})
+
+	t.Run("wrap typed error", func(t *testing.T) {
+		err := trouble.Wrap(multiError{originalErr})
+		require.EqualError(t, err, "multiple errors")
+
+		wrappedErr, ok := errors.AsType[multiError](err)
+		require.True(t, ok)
+		require.Equal(t, multiError{originalErr}, wrappedErr)
+	})
+}
+
 func TestWrapf(t *testing.T) {
 	originalErr := errors.New("original error")
 
